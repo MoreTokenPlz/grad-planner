@@ -78,7 +78,7 @@
   <label>학번<input id="l-id" required inputmode="numeric" pattern="[0-9]{8}" maxlength="8" title="숫자 8자리" autocomplete="username"></label>
   <label>비밀번호<input id="l-pw" type="password" required minlength="8" maxlength="72" autocomplete="current-password"></label>
   <label id="l-pw2-row" hidden>비밀번호 확인<input id="l-pw2" type="password" maxlength="72" autocomplete="new-password"></label>
-  <div id="l-agree-row" class="agree" hidden><label><input id="l-agree" type="checkbox">개인정보 안내를 읽었고, 학번과 계획을 저장하는 데 동의해요(필수)</label><button type="button" class="link" data-privacy>안내 보기</button></div>
+  <div id="l-agree-row" class="agree" hidden><p class="note">과목과 성적은 암호화해서 저장하므로 <b>운영자도 볼 수 없어요.</b></p><label><input id="l-agree" type="checkbox">개인정보 안내를 읽었고, 학번과 계획을 저장하는 데 동의해요(필수)</label><button type="button" class="link" data-privacy>안내 보기</button></div>
   <p id="l-err" role="alert"></p>
   <div class="btns"><button type="button" class="link" id="l-mode">처음이에요</button><button type="button" id="l-x">취소</button><button type="submit" class="pri" id="l-ok">로그인</button></div>
  </form>
@@ -105,6 +105,7 @@
 <div class="ov" id="pov" role="dialog" aria-modal="true" aria-labelledby="pt">
  <div class="dlg privacy">
   <h2 id="pt">개인정보 안내</h2>
+  <p class="note"><b>운영자는 여러분이 넣은 과목, 학기, 성적을 볼 수 없어요.</b> 이 내용은 여러분의 기기에서 비밀번호로 암호화한 뒤에 저장돼요. 운영자는 그 비밀번호를 모르기 때문에, 저장된 자료를 열어도 알아볼 수 없는 글자만 보여요. 운영자가 볼 수 있는 것은 <b>학번과 가입·로그인·저장 시각</b>뿐이에요. 남이 추측하기 쉬운 비밀번호는 피해 주세요.</p>
   <p>로그인하지 않으면 계획은 이 브라우저에만 저장되고 서버로 보내지 않아요. 아래는 <b>가입했을 때</b>의 내용이에요.</p>
   <dl>
    <dt>저장하는 정보</dt>

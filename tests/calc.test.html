@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<meta charset="utf-8">
+<title>졸업요건 계산 테스트</title>
+<style>body{font:16px sans-serif;max-width:760px;margin:24px auto;padding:0 16px}li{margin:6px 0}.bad{color:#c62828;font-weight:700}</style>
+<h1>졸업요건 계산 테스트</h1>
+<p id="sum">실행하지 못했어요.</p>
+<ul id="list"></ul>
+<script src="../docs/offer.js"></script>
+<script src="../docs/calc.js"></script>
+<script>
+const C = makeCalc(OFFER);
+let seq = 0;
+const custom = (n, c, k, t, g = "") => ({ id: "u" + ++seq, n, c, k, t, g });
+const req = (id, t, g = "") => ({ id, t, g });
+const run = (...items) => { const r = C.judge(items); return { ...r, q: C.requirements(r), gpa: C.gpa(r.graded), why: items.map((i) => r.out.get(i.id) || "") }; };
+const ALL = C.REQ.map((r) => r.id);
+
+const TESTS = {
+  "필수 과목의 학점 합이 요건과 같다": () => {
+    const sum = (k) => C.REQ.filter((r) => r.k === k).reduce((a, r) => a + r.c, 0);
+    eq([sum("k1"), sum("k2")], [14, 24]);
+  },
+  "성적이 있으면 이수, 없으면 계획, 보관함은 제외": () => {
+    const x = run(req("r1", "26-2", "A0"), req("r3", "27-1"), req("r5", ""));
+    eq([x.q.required.done, x.q.required.plan], [3, 3]);
+  },
+  "평점: F는 0점으로 넣고 P는 뺀다": () => {
+    const x = run(req("r1", "26-2", "A0"), custom("교양1", 2, "k4", "26-2", "F"), custom("교양2", 3, "k4", "26-2", "P"));
+    eq([x.gpa, x.q.total.done], [12 / 5, 6]);
+  },
+  "성적이 없으면 평점도 없다": () => eq(run(req("r1", "27-1")).gpa, null),
+  "같은 과목을 두 번 계획하면 한 번만 센다": () => {
+    const x = run(req("r1", "26-2"), custom("재무 관리", 3, "k2", "27-1"));
+    eq([x.q.total.plan, x.why], [3, ["", "중복 과목"]]);
+  },
+  "이미 이수한 과목을 다시 계획하면 세지 않는다": () => {
+    const x = run(custom("재무관리", 3, "k2", "27-1"), req("r1", "26-2", "C0"));
+    eq([x.q.total.done, x.q.total.plan, x.why], [3, 0, ["중복 과목", ""]]);
+  },
+  "F를 받은 과목을 다시 계획하면 계획으로 센다": () => {
+    const x = run(req("r1", "26-2", "F"), custom("재무관리", 3, "k2", "27-1"));
+    eq([x.q.total.done, x.q.total.plan, x.gpa, x.why], [0, 3, 0, ["", ""]]);
+  },
+  "재수강하면 나중 학기 성적만 쓴다": () => {
+    const x = run(custom("재무관리", 3, "k2", "27-1", "A0"), req("r1", "26-2", "D0"));
+    eq([x.q.total.done, x.gpa, x.why], [3, 4, ["", "재수강 전 성적"]]);
+  },
+  "이름을 모르는 과목은 이름이 같아도 각각 센다": () => {
+    const x = run(custom("교양", 3, "k4", "26-2"), custom("교양", 3, "k4", "27-1"));
+    eq([x.q.total.plan, x.out.size], [6, 0]);
+  },
+  "열리지 않는 학기의 계획은 세지 않는다": () => {
+    const x = run(req("b2", "26-2"));
+    eq([x.q.basic.plan, x.why], [0, ["1학기에만 열려요"]]);
+  },
+  "경고가 있어도 성적이 있으면 센다": () => eq(run(req("b2", "26-2", "B0")).q.basic.done, 3),
+  "못 듣는 학기와 들을 수 있는 학기에 함께 있으면 들을 수 있는 쪽을 센다": () => {
+    const x = run(req("b2", "26-2"), custom("경제학원론", 3, "k1", "27-1"));
+    eq([x.q.basic.plan, x.why], [3, ["1학기에만 열려요", ""]]);
+  },
+  "첫 학기를 휴학했으면 경영전략은 27-2부터": () =>
+    eq(["27-1", "27-S", "27-2"].map((t) => run(req("r8", t)).q.required.plan), [0, 0, 3]),
+  "첫 학기를 다녔으면 경영전략은 27-1부터": () =>
+    eq(["26-2", "26-W", "27-1"].map((t) => run(req("r8", t), req("r1", "26-1", "A0")).q.required.plan), [0, 0, 3]),
+  "계획만으로 채우면 '이미 채움'이 아니다": () => {
+    const place = (g) => run(...ALL.filter((id) => id[0] === "r").map((id) => req(id, "27-2", g))).q.required.state;
+    eq([place(""), place("B0")], ["plan", "done"]);
+  },
+  "학점이 모자라면 부족한 만큼 알려 준다": () => {
+    const x = run(req("r1", "26-2", "A0"), req("r3", "27-1")).q.required;
+    eq([x.state, x.left], ["short", 18]);
+  },
+};
+
+function eq(got, want) {
+  if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error(`결과 ${JSON.stringify(got)}, 기대 ${JSON.stringify(want)}`);
+}
+let bad = 0;
+for (const [name, test] of Object.entries(TESTS)) {
+  const li = document.createElement("li");
+  try { test(); li.textContent = "통과 · " + name; }
+  catch (e) { bad++; li.className = "bad"; li.textContent = `실패 · ${name} · ${e.message}`; }
+  document.getElementById("list").append(li);
+}
+document.getElementById("sum").textContent = `테스트 ${Object.keys(TESTS).length}개 중 ${bad}개 실패`;
+</script>
+</html>

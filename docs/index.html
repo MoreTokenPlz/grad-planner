@@ -7,7 +7,7 @@
 <meta name="description" content="학기·계절학기 칸에 과목을 끌어다 놓고 성적을 적으면 편입생 졸업요건과 평점을 계산해 주는 수강 계획 도구">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261231">
 </head>
 <body>
 <div class="top"><div class="in"><span>만든이: 김진형</span><div class="acct"><span id="status" role="status">불러오는 중…</span><button id="login" type="button" hidden>로그인</button><button id="logout" type="button" hidden>로그아웃</button></div></div></div>
@@ -38,14 +38,14 @@
 
 <section class="card">
  <h2>한 학기에만 열리는 과목</h2>
- <p class="hint">2024~2026년 6개 학기 경영학전공 강의시간표 기준이에요(폐강 강좌, 글로벌금융전공 전용 강좌, 중국어반 제외). 과목을 누르면 보관함에 추가할 수 있어요. 학기 칸에 반대 학기로 넣거나, 4학년만 듣는 과목을 4학년 전에 넣으면 블록에 빨간 테두리가 생겨요. 26-1에 과목이 있으면 26-1을, 비어 있으면 26-2를 3학년 1학기로 봐요.</p>
+ <p class="hint">2024~2026년 6개 학기 경영학전공 강의시간표 기준이에요(폐강 강좌, 글로벌금융전공 전용 강좌, 중국어반 제외). 과목을 누르면 보관함에 추가할 수 있어요. 학기 칸에 반대 학기로 넣거나, 4학년만 듣는 과목을 4학년 전에 넣으면 블록에 빨간 테두리가 생기고 학점 계산에서 빠져요(성적을 적은 과목은 이미 들은 것으로 보고 계산해요). 26-1에 과목이 있으면 26-1을, 비어 있으면 26-2를 3학년 1학기로 봐요.</p>
  <p class="notice"><b>유의사항</b> 이 프로그램은 2024~2026년 수강편람을 바탕으로 만들었어요. 2027년에 어떤 과목이 특정 학기에만 열리는지는 <b>꼭 중앙대학교 수강신청 사이트에서 확인하세요.</b></p>
  <div class="ogrid" id="ogrid"></div>
  <details><summary>1·2학기 모두 열리는 과목 보기</summary><ul class="both" id="both"></ul></details>
 </section>
 
 <div class="foot">
- <p>성적을 적은 과목은 이수 완료, 성적이 비어 있는 과목은 계획으로 계산돼요. F는 학점이 인정되지 않지만 평점에는 들어가고, P는 학점만 인정돼요. 로그인하면 과목과 성적이 비밀번호로 암호화되어 저장되고, 다른 이용자는 물론 사이트 관리자도 내용을 읽을 수 없어요. 관리자에게는 로그인에 쓰는 학번과 가입·저장 시각만 보여요.</p>
+ <p>성적을 적은 과목은 이수 완료, 성적이 비어 있는 과목은 계획으로 계산돼요. F는 학점이 인정되지 않지만 평점에는 들어가고, P는 학점만 인정돼요. 같은 과목을 두 번 넣으면 한 번만 계산하고, 성적이 둘이면 나중 학기 성적을 써요. 로그인하면 과목과 성적이 비밀번호로 암호화되어 저장되고, 다른 이용자는 물론 사이트 관리자도 내용을 읽을 수 없어요. 관리자에게는 로그인에 쓰는 학번과 가입·저장 시각만 보여요.</p>
  <p>학생이 개인적으로 만든 계획 도구로, 학교 공식 서비스와는 관련이 없어요. 최종 졸업 판정은 학교 졸업사정 결과를 따르세요.</p>
  <button id="reset" type="button">전부 지우기</button>
 </div>
@@ -90,9 +90,10 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha256-TsO36HseQcOxHmL/OloGa7jzXMGKnwbql+A+1YlSt4I=" crossorigin="anonymous"></script>
-<script src="config.js"></script>
-<script src="account.js"></script>
-<script src="offer.js"></script>
-<script src="app.js"></script>
+<script src="config.js?v=20261231"></script>
+<script src="account.js?v=20261231"></script>
+<script src="offer.js?v=20261231"></script>
+<script src="calc.js?v=20261231"></script>
+<script src="app.js?v=20261231"></script>
 </body>
 </html>

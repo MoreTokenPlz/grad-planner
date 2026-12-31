@@ -1,31 +1,12 @@
 {
-const REQ=[
- ['b1','경영학원론',3,'k1'],['b2','경제학원론',3,'k1'],['b3','회계학원론',3,'k1'],['b4','경영통계학',3,'k1'],['b5','Debate in Business',2,'k1'],
- ['r1','재무관리',3,'k2'],['r2','조직행동론',3,'k2'],['r3','마케팅',3,'k2'],['r4','경영정보시스템',3,'k2'],['r5','관리회계',3,'k2'],['r6','중급재무회계1',3,'k2'],['r7','경영과학',3,'k2'],['r8','경영전략',3,'k2']
-].map(([id,n,c,k])=>({id,n,c,k,fixed:1}));
-const TERMS=[['26-1','26-1',0],['26-S','26 여름',1],['26-2','26-2',0],['26-W','26 겨울',1],['27-1','27-1',0],['27-S','27 여름',1],['27-2','27-2',0],['27-W','27 겨울',1],['28-1','28-1',0],['28-S','28 여름',1],['28-2','28-2',0]].map(([id,n,s])=>({id,n,s}));
-// 과목 데이터 OFFER 는 offer.js 에 있다.
-const norm=s=>String(s||'').toLowerCase().replace(/\(캡스톤디자인\)/g,'').replace(/[ⅰⅠ]/g,'1').replace(/[ⅱⅡ]/g,'2').replace(/\bii\b/g,'2').replace(/[\s()·:]/g,'');
-const OIDX=new Map(OFFER.map(o=>[norm(o[0]),o]));
-const offInfo=n=>OIDX.get(norm(n))||null;
-const only=o=>o?(o[3].length&&!o[4].length?1:!o[3].length&&o[4].length?2:0):0;
+/* 과목 데이터 OFFER 는 offer.js, 요건·학점 계산은 calc.js 에 있다 */
+const {REQ,TERMS,GR,norm,offInfo,reqInfo,reqByName,full,only,senior,conflict,gpa,judge,requirements}=makeCalc(OFFER);
 const yrs=a=>a.length<3?' · '+a.map(y=>"'"+y).join('·')+'년만 개설':'';
-/* 4학년이 시작되는 학기. 26-1에 과목이 있으면 26-1을, 없으면 26-2를 3학년 1학기로 본다 */
-const seniorFrom=items=>items.some(i=>i.t==='26-1')?'27-1':'27-2';
-const senior=o=>!!o&&o[5]==='4학년만 수강 가능';
-/* 그 학기에 들을 수 없는 이유. 문제없으면 빈 글 */
-function conflict(o,t,items=st.items){
- const w=only(o),sem=/-[12]$/.test(t||'')?+t.slice(-1):0,at=id=>TERMS.findIndex(x=>x.id===id);
- if(w&&sem&&sem!==w)return w+'학기에만 열려요';
- if(senior(o)&&t&&at(t)>=0&&at(t)<at(seniorFrom(items)))return '4학년만 가능해요';
- return '';
-}
 function offDesc(o){
  if(!o)return '';
  const w=only(o);
  return (w?w+'학기에만 개설':'1·2학기 모두 개설')+yrs(w===2?o[4]:o[3])+(o[5]?' · '+o[5]:'')+' (24~26년 시간표)';
 }
-const GR={'A+':4.5,'A0':4,'B+':3.5,'B0':3,'C+':2.5,'C0':2,'D+':1.5,'D0':1,'F':0,'P':null};
 const KN={k1:'전공기초',k2:'전공필수',k3:'전공선택',k4:'교양·기타'};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -33,8 +14,6 @@ let st={v:2,items:[]},hist=[],editId=null;
 
 const status=(t,bad)=>{const s=$('status');s.textContent=t;s.className=bad?'bad':''};
 const find=id=>st.items.find(i=>i.id===id);
-const reqInfo=id=>REQ.find(r=>r.id===id);
-const full=it=>{const r=reqInfo(it.id);return r?{...it,n:r.n,c:r.c,k:r.k,fixed:1}:it};
 function clean(d){
  if(d&&Array.isArray(d.items))return{v:2,items:d.items.filter(i=>i&&i.id).map(i=>({id:String(i.id),n:String(i.n||''),c:+i.c||0,k:KN[i.k]?i.k:'k4',t:String(i.t||''),g:GR[i.g]!==undefined?i.g:''}))};
  if(d&&d.assign){ // v1 → v2
@@ -45,32 +24,32 @@ function clean(d){
  }
  return{v:2,items:[]};
 }
-function gpa(list){let p=0,c=0;for(const i of list){const v=GR[i.g];if(i.g&&v!==null){p+=v*i.c;c+=i.c}}return c?p/c:null}
-function earned(i){return i.g&&i.g!=='F'}
-function meters(){
- const placed=st.items.map(full).filter(i=>i.t);
- const sum=f=>{let d=0,p=0;for(const i of placed.filter(f)){if(earned(i))d+=i.c;else if(!i.g)p+=i.c}return{d,p}};
- const m=(lbl,x,need)=>{const tot=x.d+x.p,pd=Math.min(100,x.d/need*100),pp=Math.min(100-pd,x.p/need*100),left=need-tot;
-  return `<div class="m"><b>${lbl}</b><span class="num">${tot}<small> / ${need}</small></span><div class="bar"><i class="d" style="width:${pd}%"></i><i class="p" style="width:${pp}%"></i></div><p>완료 ${x.d} · 계획 ${x.p}</p>${left>0?`<p class="no">${left}학점 부족</p>`:'<p class="ok">충족</p>'}</div>`};
- const g=gpa(placed);
- const T=sum(()=>1),mg=gpa(placed.filter(i=>i.k!=='k4')),f2=x=>x===null?'–':x.toFixed(2);
- $('stat').innerHTML=`<div><b>${T.d}</b><span>이수학점</span></div><div><b>${T.p}</b><span>계획학점</span></div><div><b>66</b><span>졸업학점</span></div><div><b>${f2(g)}</b><span>평점</span></div>`;
- $('gnote').innerHTML=g===null?'성적을 입력하면 평점이 계산돼요.':`전공 평점 ${f2(mg)} · 졸업 기준 2.0 ${g>=2?'<b>충족</b>':'<b class="no">미달</b>'} · 66학점까지 <b${T.d+T.p>=66?'':' class="no"'}>${Math.max(0,66-T.d-T.p)}학점</b> 남음`;
- $('meters').innerHTML=m('전공기초',sum(i=>i.k==='k1'),14)+m('전공필수',sum(i=>i.k==='k2'),24)+m('전공(필수+선택)',sum(i=>i.k==='k2'||i.k==='k3'),45)+m('본교 총 학점',T,66);
+function meters(res){
+ const q=requirements(res),g=gpa(res.graded),mg=gpa(res.graded.filter(i=>i.k!=='k4')),f2=x=>x===null?'–':x.toFixed(2);
+ const m=(lbl,x)=>{const pd=Math.min(100,x.done/x.need*100),pp=Math.min(100-pd,x.plan/x.need*100);
+  const line=x.state==='done'?'<p class="ok">이수 완료</p>':x.state==='plan'?'<p class="pl">계획대로 들으면 충족</p>':`<p class="no">${x.left}학점 부족</p>`;
+  return `<div class="m"><b>${lbl}</b><span class="num">${x.done+x.plan}<small> / ${x.need}</small></span><div class="bar"><i class="d" style="width:${pd}%"></i><i class="p" style="width:${pp}%"></i></div><p>완료 ${x.done} · 계획 ${x.plan}</p>${line}</div>`};
+ const T=q.total,skip=st.items.map(full).filter(i=>res.out.has(i.id));
+ $('stat').innerHTML=`<div><b>${T.done}</b><span>이수학점</span></div><div><b>${T.plan}</b><span>계획학점</span></div><div><b>${T.need}</b><span>졸업학점</span></div><div><b>${f2(g)}</b><span>평점</span></div>`;
+ $('gnote').innerHTML=(g===null?'성적을 입력하면 평점이 계산돼요.':`전공 평점 ${f2(mg)} · 졸업 기준 2.0 ${g>=2?'<b>이상</b>':'<b class="no">미달</b>'}`)
+  +(T.state==='done'?` · <b>${T.need}학점 이수 완료</b>`:T.state==='plan'?` · 계획대로 들으면 ${T.need}학점을 채워요`:` · 계획까지 더해도 ${T.need}학점까지 <b class="no">${T.left}학점</b> 부족`)
+  +(skip.length?`<br><b class="no">학점에서 뺀 과목:</b> ${skip.map(i=>`${esc(i.n)}(${esc(res.out.get(i.id))})`).join(', ')}`:'');
+ $('meters').innerHTML=m('전공기초',q.basic)+m('전공필수',q.required)+m('전공(필수+선택)',q.major)+m('본교 총 학점',T);
 }
-function tile(i){
- const f=full(i),o=offInfo(f.n),w=only(o),bad=conflict(o,f.t);
+function tile(i,out){
+ const f=full(i),o=offInfo(f.n),w=only(o),bad=conflict(o,f.t,st.items)||out.get(f.id)||'';
  return `<button type="button" class="tile ${f.k}${f.g==='F'?' f':''}${bad?' w':''}" data-id="${esc(f.id)}" aria-label="${esc(f.n)} ${f.c}학점 ${f.g||'성적 미입력'}${senior(o)?' 4학년만':''}${bad?' '+bad:''}"><span>${esc(f.n)}</span><span class="meta"><span>${f.c}학점${w?' · '+w+'학기만':''}${senior(o)?' · 4학년만':''}</span><span class="g">${esc(f.g||'')}</span></span>${bad?`<span class="wn">${bad}</span>`:''}</button>`;
 }
 function render(){
- meters();
+ const res=judge(st.items),draw=i=>tile(i,res.out);
+ meters(res);
  $('cols').innerHTML=TERMS.map(t=>{
   const list=st.items.filter(i=>i.t===t.id).map(full);
   const cr=list.reduce((a,i)=>a+i.c,0),g=gpa(list);
-  return `<div class="col${t.s?' s':''}"><div class="ch"><b>${t.n}</b><span>${cr}학점${g!==null?' · 평점 '+g.toFixed(2):''}</span></div><div class="zone" data-term="${t.id}">${list.map(tile).join('')}<button type="button" class="add" data-add="${t.id}">+ 과목 추가</button></div></div>`;
+  return `<div class="col${t.s?' s':''}"><div class="ch"><b>${t.n}</b><span>${cr}학점${g!==null?' · 평점 '+g.toFixed(2):''}</span></div><div class="zone" data-term="${t.id}">${list.map(draw).join('')}<button type="button" class="add" data-add="${t.id}">+ 과목 추가</button></div></div>`;
  }).join('');
  const tray=REQ.filter(r=>!find(r.id)||!find(r.id).t).map(r=>find(r.id)||{id:r.id,t:'',g:''}).concat(st.items.filter(i=>!reqInfo(i.id)&&!i.t));
- $('tray').innerHTML=(tray.length?tray.map(tile).join(''):'<p>모든 과목이 학기에 들어갔어요.</p>')+'<button type="button" class="add" data-add="">+ 과목 추가</button>';
+ $('tray').innerHTML=(tray.length?tray.map(draw).join(''):'<p>모든 과목이 학기에 들어갔어요.</p>')+'<button type="button" class="add" data-add="">+ 과목 추가</button>';
  $('undo').disabled=!hist.length;$('reset').disabled=!st.items.length;
 }
 function offerList(){
@@ -197,7 +176,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const t
 document.addEventListener('click',e=>{
  const a=e.target.closest('[data-add]');if(a){openEd(null,a.dataset.add);return}
  const of=e.target.closest('[data-offer]');
- if(of){const o=offInfo(of.dataset.offer);if(!o)return;const r=REQ.find(x=>norm(x.n)===norm(o[0]));
+ if(of){const o=offInfo(of.dataset.offer);if(!o)return;const r=reqByName(o[0]);
   if(r){openEd(r.id);return}
   const ex=st.items.find(i=>!reqInfo(i.id)&&norm(i.n)===norm(o[0]));
   if(ex){openEd(ex.id);return}
@@ -207,19 +186,23 @@ document.addEventListener('click',e=>{
 /* 편집창 */
 $('f-t').innerHTML='<option value="">보관함(미정)</option>'+TERMS.map(t=>`<option value="${t.id}">${t.n}</option>`).join('');
 $('f-g').innerHTML='<option value="">미입력(계획)</option>'+Object.keys(GR).map(g=>`<option>${g}</option>`).join('');
+/* 새로 넣는 과목이 아직 안 놓은 필수 과목이면, 똑같은 과목을 하나 더 만들지 않고 그 필수 과목을 쓴다 */
+function sameReq(n){const r=reqByName(n),it=r&&find(r.id);return r&&!(it&&(it.t||it.g))?r.id:null}
 function edInfo(){
- const o=offInfo($('f-n').value),t=$('f-t').value;
- const bad=conflict(o,t,st.items.filter(i=>i.id!==editId).concat({t})); // 저장했을 때의 배치로 미리 판단
+ const n=$('f-n').value,o=offInfo(n),t=$('f-t').value,g=$('f-g').value,id=editId||sameReq(n)||'new';
+ // 저장했을 때의 배치로 미리 판단
+ const next=st.items.filter(i=>i.id!==id).concat({id,n,c:+$('f-c').value,k:$('f-k').value,t,g});
+ const bad=conflict(o,t,next),dup=bad?'':judge(next).out.get(id);
  const p=$('f-info');
- p.textContent=bad?`이 과목은 ${bad}. 학기를 확인하세요.`:offDesc(o);
- p.className=bad?'no':'';
+ p.textContent=bad?`이 과목은 ${bad}. 학기를 확인하세요.`:dup?'같은 과목이 이미 있어서 학점은 한 번만 계산돼요.':offDesc(o);
+ p.className=bad||dup?'no':'';
 }
 $('f-n').addEventListener('input',()=>{
  const o=offInfo($('f-n').value);
  if(o&&!$('f-c').disabled){$('f-c').value=String(o[2]);$('f-k').value=o[1]}
  edInfo();
 });
-$('f-t').addEventListener('change',edInfo);
+$('f-t').addEventListener('change',edInfo);$('f-g').addEventListener('change',edInfo);
 function openEd(id,term,preset){
  editId=id;
  const it=id?full(find(id)||{...reqInfo(id),t:'',g:''}):{n:'',c:3,k:'k3',t:term||'',g:'',...(preset||{})};
@@ -237,8 +220,8 @@ $('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeEd()});
 $('f-del').onclick=()=>{const id=editId;closeEd();commit(()=>{st.items=st.items.filter(i=>i.id!==id)}) /* 필수 과목은 지워도 보관함에 다시 나타난다 */};
 $('dlg').addEventListener('submit',e=>{
  e.preventDefault();
- const id=editId,t=$('f-t').value,g=$('f-g').value;
- const n=$('f-n').value.trim();if(!id&&!n){$('f-n').focus();return}
+ const n=$('f-n').value.trim();if(!editId&&!n){$('f-n').focus();return}
+ const id=editId||sameReq(n),t=$('f-t').value,g=$('f-g').value;
  closeEd();
  commit(()=>{
   if(id&&reqInfo(id)){let it=find(id);if(!it){it={id};st.items.push(it)}it.t=t;it.g=g;if(!t&&!g)st.items=st.items.filter(i=>i!==it);return}

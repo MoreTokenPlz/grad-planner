@@ -1,0 +1,96 @@
+/* 졸업요건 계산. 화면과 떼어 놓아 tests/calc.test.html 에서 따로 시험한다.
+   과목 하나: {id, n:이름, c:학점, k:구분, t:학기(빈 글이면 보관함), g:성적(빈 글이면 계획)} */
+function makeCalc(OFFER) {
+  const REQ = [
+    ["b1", "경영학원론", 3, "k1"], ["b2", "경제학원론", 3, "k1"], ["b3", "회계학원론", 3, "k1"],
+    ["b4", "경영통계학", 3, "k1"], ["b5", "Debate in Business", 2, "k1"],
+    ["r1", "재무관리", 3, "k2"], ["r2", "조직행동론", 3, "k2"], ["r3", "마케팅", 3, "k2"],
+    ["r4", "경영정보시스템", 3, "k2"], ["r5", "관리회계", 3, "k2"], ["r6", "중급재무회계1", 3, "k2"],
+    ["r7", "경영과학", 3, "k2"], ["r8", "경영전략", 3, "k2"],
+  ].map(([id, n, c, k]) => ({ id, n, c, k, fixed: 1 }));
+  const TERMS = [
+    ["26-1", "26-1", 0], ["26-S", "26 여름", 1], ["26-2", "26-2", 0], ["26-W", "26 겨울", 1],
+    ["27-1", "27-1", 0], ["27-S", "27 여름", 1], ["27-2", "27-2", 0], ["27-W", "27 겨울", 1],
+    ["28-1", "28-1", 0], ["28-S", "28 여름", 1], ["28-2", "28-2", 0],
+  ].map(([id, n, s]) => ({ id, n, s }));
+  const GR = { "A+": 4.5, A0: 4, "B+": 3.5, B0: 3, "C+": 2.5, C0: 2, "D+": 1.5, D0: 1, F: 0, P: null };
+  const NEED = { basic: 14, required: 24, major: 45, total: 66 };
+
+  const norm = (s) => String(s || "").toLowerCase().replace(/\(캡스톤디자인\)/g, "")
+    .replace(/[ⅰⅠ]/g, "1").replace(/[ⅱⅡ]/g, "2").replace(/\bii\b/g, "2").replace(/[\s()·:]/g, "");
+  const offers = new Map(OFFER.map((o) => [norm(o[0]), o]));
+  const offInfo = (name) => offers.get(norm(name)) || null;
+  const reqInfo = (id) => REQ.find((r) => r.id === id);
+  const reqByName = (name) => REQ.find((r) => norm(r.n) === norm(name));
+  const full = (it) => { const r = reqInfo(it.id); return r ? { ...it, n: r.n, c: r.c, k: r.k, fixed: 1 } : it; };
+  const at = (term) => TERMS.findIndex((x) => x.id === term);
+
+  /** 1학기에만 열리면 1, 2학기에만 열리면 2, 아니면 0 */
+  const only = (o) => (o ? (o[3].length && !o[4].length ? 1 : !o[3].length && o[4].length ? 2 : 0) : 0);
+  const senior = (o) => !!o && o[5] === "4학년만 수강 가능";
+  /** 4학년이 시작되는 학기. 26-1에 과목이 있으면 26-1을, 없으면(첫 학기 휴학) 26-2를 3학년 1학기로 본다 */
+  const seniorFrom = (items) => (items.some((i) => i.t === "26-1") ? "27-1" : "27-2");
+
+  /** 그 학기에 들을 수 없는 이유. 문제없으면 빈 글 */
+  function conflict(o, term, items) {
+    const w = only(o), sem = /-[12]$/.test(term || "") ? +term.slice(-1) : 0;
+    if (w && sem && sem !== w) return w + "학기에만 열려요";
+    if (senior(o) && at(term) >= 0 && at(term) < at(seniorFrom(items))) return "4학년만 가능해요";
+    return "";
+  }
+
+  /** 평점. 성적이 없는 과목과 P는 뺀다. 계산할 과목이 없으면 null */
+  function gpa(list) {
+    let points = 0, credits = 0;
+    for (const i of list) {
+      const v = GR[i.g];
+      if (i.g && v !== null) { points += v * i.c; credits += i.c; }
+    }
+    return credits ? points / credits : null;
+  }
+
+  /** 어떤 과목을 학점에 넣을지 정한다.
+      - 이름을 아는 과목은 여러 번 넣어도 한 번만 센다. 이름을 모르는 과목(직접 적은 교양 등)은 각각 센다.
+      - 성적이 여러 개면 가장 나중 학기 성적만 쓴다(재수강).
+      - 아직 안 들은 과목은 들을 수 없는 학기에 있으면 세지 않는다. 이미 성적이 있으면 실제로 들은 것이므로 센다.
+      결과: done 이수, plan 계획, graded 평점에 넣을 과목, out 빠진 과목 id → 이유 */
+  function judge(items) {
+    const done = [], plan = [], graded = [], out = new Map(), groups = new Map();
+    for (const i of items.map(full).filter((x) => x.t)) {
+      const key = offInfo(i.n) || reqByName(i.n) ? "n:" + norm(i.n) : "i:" + i.id;
+      groups.set(key, [...(groups.get(key) || []), i]);
+    }
+    for (const same of groups.values()) {
+      same.sort((a, b) => at(a.t) - at(b.t));
+      const withGrade = same.filter((i) => i.g), last = withGrade.pop();
+      for (const i of withGrade) out.set(i.id, "재수강 전 성적");
+      if (last) graded.push(last);
+      let counted = !!last && last.g !== "F";
+      if (counted) done.push(last);
+      for (const i of same.filter((x) => !x.g)) {
+        const why = conflict(offInfo(i.n), i.t, items);
+        if (why) out.set(i.id, why);
+        else if (counted) out.set(i.id, "중복 과목");
+        else { counted = true; plan.push(i); }
+      }
+    }
+    return { done, plan, graded, out };
+  }
+
+  /** 요건 하나의 상태: done 이미 채움, plan 계획대로 들으면 채움, short 부족 */
+  function progress(result, filter, need) {
+    const sum = (list) => list.filter(filter).reduce((a, i) => a + i.c, 0);
+    const done = sum(result.done), plan = sum(result.plan);
+    return { done, plan, need, left: Math.max(0, need - done - plan), state: done >= need ? "done" : done + plan >= need ? "plan" : "short" };
+  }
+  function requirements(result) {
+    return {
+      basic: progress(result, (i) => i.k === "k1", NEED.basic),
+      required: progress(result, (i) => i.k === "k2", NEED.required),
+      major: progress(result, (i) => i.k === "k2" || i.k === "k3", NEED.major),
+      total: progress(result, () => true, NEED.total),
+    };
+  }
+
+  return { REQ, TERMS, GR, norm, offInfo, reqInfo, reqByName, full, only, senior, conflict, gpa, judge, requirements };
+}

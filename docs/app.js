@@ -10,14 +10,14 @@ const OIDX=new Map(OFFER.map(o=>[norm(o[0]),o]));
 const offInfo=n=>OIDX.get(norm(n))||null;
 const only=o=>o?(o[3].length&&!o[4].length?1:!o[3].length&&o[4].length?2:0):0;
 const yrs=a=>a.length<3?' · '+a.map(y=>"'"+y).join('·')+'년만 개설':'';
-/* 4학년만 듣는 과목: 26-2에 3학년 1학기로 편입하면 27-2부터 4학년 */
-const SENIOR='27-2';
+/* 4학년이 시작되는 학기. 26-1에 과목이 있으면 26-1을, 없으면 26-2를 3학년 1학기로 본다 */
+const seniorFrom=items=>items.some(i=>i.t==='26-1')?'27-1':'27-2';
 const senior=o=>!!o&&o[5]==='4학년만 수강 가능';
 /* 그 학기에 들을 수 없는 이유. 문제없으면 빈 글 */
-function conflict(o,t){
+function conflict(o,t,items=st.items){
  const w=only(o),sem=/-[12]$/.test(t||'')?+t.slice(-1):0,at=id=>TERMS.findIndex(x=>x.id===id);
  if(w&&sem&&sem!==w)return w+'학기에만 열려요';
- if(senior(o)&&t&&at(t)>=0&&at(t)<at(SENIOR))return '4학년만 가능해요';
+ if(senior(o)&&t&&at(t)>=0&&at(t)<at(seniorFrom(items)))return '4학년만 가능해요';
  return '';
 }
 function offDesc(o){
@@ -208,7 +208,8 @@ document.addEventListener('click',e=>{
 $('f-t').innerHTML='<option value="">보관함(미정)</option>'+TERMS.map(t=>`<option value="${t.id}">${t.n}</option>`).join('');
 $('f-g').innerHTML='<option value="">미입력(계획)</option>'+Object.keys(GR).map(g=>`<option>${g}</option>`).join('');
 function edInfo(){
- const o=offInfo($('f-n').value),bad=conflict(o,$('f-t').value);
+ const o=offInfo($('f-n').value),t=$('f-t').value;
+ const bad=conflict(o,t,st.items.filter(i=>i.id!==editId).concat({t})); // 저장했을 때의 배치로 미리 판단
  const p=$('f-info');
  p.textContent=bad?`이 과목은 ${bad}. 학기를 확인하세요.`:offDesc(o);
  p.className=bad?'no':'';

@@ -45,7 +45,7 @@
 </section>
 
 <div class="foot">
- <p>성적을 적은 과목은 이수 완료, 성적이 비어 있는 과목은 계획으로 계산돼요. F는 학점이 인정되지 않지만 평점에는 들어가고, P는 학점만 인정돼요. 로그인하면 계획이 계정에 저장되고 다른 이용자는 볼 수 없어요. 다만 사이트 관리자는 서버에 저장된 학번과 계획을 볼 수 있어요(비밀번호는 볼 수 없어요). 로그인하지 않으면 이 브라우저에만 저장돼요.</p>
+ <p>성적을 적은 과목은 이수 완료, 성적이 비어 있는 과목은 계획으로 계산돼요. F는 학점이 인정되지 않지만 평점에는 들어가고, P는 학점만 인정돼요. 로그인하면 과목과 성적이 비밀번호로 암호화되어 저장되고, 다른 이용자는 물론 사이트 관리자도 내용을 읽을 수 없어요. 관리자에게는 로그인에 쓰는 학번과 가입·저장 시각만 보여요.</p>
  <p>학생이 개인적으로 만든 계획 도구로, 학교 공식 서비스와는 관련이 없어요. 최종 졸업 판정은 학교 졸업사정 결과를 따르세요.</p>
  <button id="reset" type="button">전부 지우기</button>
 </div>
@@ -72,7 +72,7 @@
 <div class="ov" id="lov" role="dialog" aria-modal="true" aria-labelledby="lt">
  <form class="dlg" id="ldlg">
   <h2 id="lt">로그인</h2>
-  <p class="note">학교 포털 계정이 아니에요. <b>포털 비밀번호를 쓰지 말고</b> 이 사이트에서만 쓸 비밀번호를 정해 주세요. 잊어버리면 메일로 찾을 수 없어요.</p>
+  <p class="note">학교 포털 계정이 아니에요. <b>포털 비밀번호를 쓰지 말고</b> 이 사이트에서만 쓸 비밀번호를 정해 주세요. 잊어버리면 저장한 계획도 되찾을 수 없어요.</p>
   <label>학번<input id="l-id" required inputmode="numeric" pattern="[0-9]{8}" maxlength="8" title="숫자 8자리" autocomplete="username"></label>
   <label>비밀번호<input id="l-pw" type="password" required minlength="8" maxlength="72" autocomplete="current-password"></label>
   <label id="l-pw2-row" hidden>비밀번호 확인<input id="l-pw2" type="password" maxlength="72" autocomplete="new-password"></label>

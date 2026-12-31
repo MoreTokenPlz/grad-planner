@@ -267,7 +267,11 @@ async function openUser(id){
  const pend=readLocal(pendingKey(id)),guest=clean(readLocal(GUEST)||readLocal('gradcheck-v1'));
  uid=id;hist=[];dirty=false;
  if(pend&&(!cloud||(pend.saved||0)>(cloud.saved||0))){st=clean(pend);save();await push()}
- else if(cloud){dropLocal(pendingKey(id));st=clean(cloud);status('계정에서 불러왔어요')}
+ else if(cloud){
+  dropLocal(pendingKey(id));st=clean(cloud);
+  if(cloud.encrypted)status('계정에서 불러왔어요');
+  else{save();await push()} // 암호화를 넣기 전에 저장한 계획은 바로 암호화해서 다시 저장
+ }
  else if(guest.items.length){st=guest;save();if(await push()){dropLocal(GUEST);dropLocal('gradcheck-v1')}}
  else{st=clean(null);status('바꾸면 계정에 자동으로 저장돼요')}
  render();showAccount();
@@ -289,12 +293,12 @@ $('ldlg').addEventListener('submit',async e=>{
  busy=true;$('l-ok').disabled=true;$('l-err').textContent='';
  let who=null,err='';
  try{who=await(joining?Account.signUp(id,pw):Account.signIn(id,pw))}catch(x){err=x.message}
- if(who)try{await openUser(who)}catch(x){loadFailed()}
+ if(who)try{await openUser(who)}catch(x){loadFailed(x)}
  busy=false;$('l-ok').disabled=false;
  if(who)closeLogin();else $('l-err').textContent=err;
 });
-function loadFailed(){
- openGuest('계정의 계획을 불러오지 못했어요. 새로고침해 주세요. 지금 바꾸는 내용은 계정에 저장되지 않아요.',true);
+function loadFailed(x){
+ openGuest(x&&x.code==='decrypt'?'저장된 계획의 암호를 풀지 못했어요. 지금 바꾸는 내용은 계정에 저장되지 않아요.':'계정의 계획을 불러오지 못했어요. 새로고침해 주세요. 지금 바꾸는 내용은 계정에 저장되지 않아요.',true);
 }
 $('logout').onclick=async()=>{
  if(!await push()&&!confirm('아직 계정에 저장되지 않은 변경이 있어요. 그래도 로그아웃할까요? 저장 안 된 변경은 사라져요.'))return;
@@ -323,7 +327,8 @@ addEventListener('online',refresh);
 offerList();
 openGuest();
 if(Account.enabled)(async()=>{
- try{const id=await Account.current();if(id)await openUser(id)}catch(e){loadFailed()}
+ try{const id=await Account.current();if(id)await openUser(id);
+  else if(Account.needsPassword)openGuest('계획을 암호화해서 저장하도록 바뀌었어요. 다시 로그인해 주세요.',true)}catch(e){loadFailed(e)}
  Account.onChange(id=>{if(uid&&id!==uid&&!busy)location.reload()});
 })();
 }

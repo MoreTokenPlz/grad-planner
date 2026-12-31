@@ -71,7 +71,7 @@ function render(){
  }).join('');
  const tray=REQ.filter(r=>!find(r.id)||!find(r.id).t).map(r=>find(r.id)||{id:r.id,t:'',g:''}).concat(st.items.filter(i=>!reqInfo(i.id)&&!i.t));
  $('tray').innerHTML=(tray.length?tray.map(tile).join(''):'<p>모든 과목이 학기에 들어갔어요.</p>')+'<button type="button" class="add" data-add="">+ 과목 추가</button>';
- $('undo').disabled=!hist.length;
+ $('undo').disabled=!hist.length;$('reset').disabled=!st.items.length;
 }
 function offerList(){
  const ord={k1:0,k2:1,k3:2};
@@ -192,7 +192,7 @@ document.addEventListener('pointerup',()=>{
  if(d.zone){const term=d.zone.dataset.term;const cur=find(d.id);if((cur?cur.t:'')!==term)place(d.id,term)}
 });
 document.addEventListener('pointercancel',()=>{if(drag)endDrag()});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const t=e.target.closest?.('.tile');if(t){e.preventDefault();openEd(t.dataset.id)}}if(e.key==='Escape'){if($('ov').classList.contains('on'))closeEd();closeLogin()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const t=e.target.closest?.('.tile');if(t){e.preventDefault();openEd(t.dataset.id)}}if(e.key==='Escape'){if($('ov').classList.contains('on'))closeEd();closeLogin();closeReset()}});
 
 document.addEventListener('click',e=>{
  const a=e.target.closest('[data-add]');if(a){openEd(null,a.dataset.add);return}
@@ -247,11 +247,17 @@ $('dlg').addEventListener('submit',e=>{
  });
 });
 $('undo').onclick=()=>{if(!hist.length)return;st=JSON.parse(hist.pop());render();save()};
-$('reset').addEventListener('click',()=>{
- const b=$('reset');
- if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='한 번 더 누르면 전부 지워져요';setTimeout(()=>{b.dataset.arm='';b.textContent='전부 지우기'},4000);return}
- b.dataset.arm='';b.textContent='전부 지우기';commit(()=>{st={v:2,items:[]}});
-});
+/* 전부 지우기: 확인 팝업을 거친다. 빠르게 두 번 눌러도 지워지지 않게 팝업의 지우기 버튼은 1초 뒤에 켠다 */
+let resetTimer=null;
+function closeReset(){clearTimeout(resetTimer);$('rov').classList.remove('on')}
+$('reset').onclick=()=>{
+ $('r-msg').textContent=`넣어 둔 과목 ${st.items.length}개와 성적이 모두 지워져요.${uid?' 계정에 저장된 계획도 함께 지워져요.':''} 창을 닫거나 새로고침하기 전까지는 되돌리기로 살릴 수 있어요.`;
+ $('r-ok').disabled=true;clearTimeout(resetTimer);resetTimer=setTimeout(()=>{$('r-ok').disabled=false},1000);
+ $('rov').classList.add('on');$('r-x').focus();
+};
+$('r-x').onclick=closeReset;
+$('rov').addEventListener('click',e=>{if(e.target===$('rov')&&!$('r-ok').disabled)closeReset()});
+$('r-ok').onclick=()=>{closeReset();commit(()=>{st={v:2,items:[]}})};
 
 /* 로그인·로그아웃 */
 function showAccount(){$('login').hidden=!Account.enabled||!!uid;$('logout').hidden=!uid}
@@ -316,7 +322,7 @@ async function refresh(){
  const who=uid;
  try{
   const cloud=await Account.load(who);
-  if(uid!==who||dirty||drag||$('ov').classList.contains('on')||!cloud)return;
+  if(uid!==who||dirty||drag||$('ov').classList.contains('on')||$('rov').classList.contains('on')||!cloud)return;
   const next=clean(cloud);
   if(JSON.stringify(next)!==JSON.stringify(st)){st=next;hist=[];render();status('다른 기기에서 바꾼 내용을 불러왔어요')}
  }catch(e){}

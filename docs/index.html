@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>중앙대학교 우선선발 편입생 졸업요건 도우미</title>
+<meta name="description" content="학기·계절학기 칸에 과목을 끌어다 놓고 성적을 적으면 편입생 졸업요건과 평점을 계산해 주는 수강 계획 도구">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="top"><div class="in"><span>만든이: 김진형</span><div class="acct"><span id="status" role="status">불러오는 중…</span><button id="login" type="button" hidden>로그인</button><button id="logout" type="button" hidden>로그아웃</button></div></div></div>
+<header class="hd"><div class="in">
+ <h1><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 8 3 18l21 10 17-8.1V31h4V18L24 8Z" fill="currentColor"/><path d="M12 25v8c0 3.3 5.4 6 12 6s12-2.7 12-6v-8l-12 5.7L12 25Z" fill="currentColor" opacity=".75"/></svg>중앙대학교 우선선발 편입생 졸업요건 도우미</h1>
+ <p class="sub">경영학부 3학년 편입(공인회계사 1차 합격자 우선선발) 기준 · 본교 66학점 · 전공기초 14 · 전공필수 24 · 전공 45 · 평점 2.0 이상</p>
+</div></header>
+<main>
+<div class="row1">
+ <section class="card prof"><h2>내 졸업 현황</h2><div class="stat" id="stat"></div><p id="gnote"></p></section>
+ <section class="card"><h2>요건별 이수 현황</h2><div class="meters" id="meters"></div></section>
+</div>
+
+<section class="card">
+<div class="head">
+ <div><h2>학기별 수강표</h2><p class="hint">블록을 학기 칸으로 끌어다 놓으세요(터치 화면에서는 길게 누른 뒤 끌기). 한 번 누르면 학기·성적을 바로 고를 수 있어요.</p></div>
+ <div class="tools"><button id="undo" type="button" disabled>되돌리기</button></div>
+</div>
+<div class="legend"><span class="l1">전공기초</span><span class="l2">전공필수</span><span class="l3">전공선택</span><span class="l4">교양·기타</span></div>
+<div class="board" id="board"><div class="cols" id="cols"></div></div>
+</section>
+
+<section class="card">
+ <h2>보관함</h2>
+ <p class="hint">아직 학기를 정하지 않은 과목이에요. 블록을 여기로 끌어 놓으면 학기에서 빠집니다.</p>
+ <div class="tray" id="tray" data-term=""></div>
+</section>
+
+<section class="card">
+ <h2>한 학기에만 열리는 과목</h2>
+ <p class="hint">2024~2026년 6개 학기 경영학전공 강의시간표 기준이에요(폐강 강좌, 글로벌금융전공 전용 강좌, 중국어반 제외). 과목을 누르면 보관함에 추가할 수 있어요. 학기 칸에 반대 학기로 넣으면 블록에 빨간 테두리가 생겨요.</p>
+ <div class="ogrid" id="ogrid"></div>
+ <details><summary>1·2학기 모두 열리는 과목 보기</summary><ul class="both" id="both"></ul></details>
+</section>
+
+<div class="foot">
+ <p>성적을 적은 과목은 이수 완료, 성적이 비어 있는 과목은 계획으로 계산돼요. F는 학점이 인정되지 않지만 평점에는 들어가고, P는 학점만 인정돼요. 로그인하면 계획이 계정에 저장되고 다른 이용자는 볼 수 없어요. 다만 사이트 관리자는 서버에 저장된 학번과 계획을 볼 수 있어요(비밀번호는 볼 수 없어요). 로그인하지 않으면 이 브라우저에만 저장돼요.</p>
+ <p>학생이 개인적으로 만든 계획 도구로, 학교 공식 서비스와는 관련이 없어요. 최종 졸업 판정은 학교 졸업사정 결과를 따르세요.</p>
+ <button id="reset" type="button">전부 지우기</button>
+</div>
+</main>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="dt">
+ <form class="dlg" id="dlg">
+  <h2 id="dt">과목</h2>
+  <label>과목명<input id="f-n" required maxlength="40" list="dl" autocomplete="off"></label>
+  <datalist id="dl"></datalist>
+  <p id="f-info"></p>
+  <div class="two">
+   <label>학점<select id="f-c"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label>
+   <label>구분<select id="f-k"><option value="k3">전공선택</option><option value="k4">교양·기타</option><option value="k1">전공기초</option><option value="k2">전공필수</option></select></label>
+  </div>
+  <div class="two">
+   <label>학기<select id="f-t"></select></label>
+   <label>성적<select id="f-g"></select></label>
+  </div>
+  <div class="btns"><button type="button" class="del" id="f-del">삭제</button><button type="button" id="f-x">취소</button><button type="submit" class="pri">저장</button></div>
+ </form>
+</div>
+
+<div class="ov" id="lov" role="dialog" aria-modal="true" aria-labelledby="lt">
+ <form class="dlg" id="ldlg">
+  <h2 id="lt">로그인</h2>
+  <p class="note">학교 포털 계정이 아니에요. <b>포털 비밀번호를 쓰지 말고</b> 이 사이트에서만 쓸 비밀번호를 정해 주세요. 잊어버리면 메일로 찾을 수 없어요.</p>
+  <label>학번<input id="l-id" required inputmode="numeric" pattern="[0-9]{8}" maxlength="8" title="숫자 8자리" autocomplete="username"></label>
+  <label>비밀번호<input id="l-pw" type="password" required minlength="8" maxlength="72" autocomplete="current-password"></label>
+  <label id="l-pw2-row" hidden>비밀번호 확인<input id="l-pw2" type="password" maxlength="72" autocomplete="new-password"></label>
+  <p id="l-err" role="alert"></p>
+  <div class="btns"><button type="button" class="link" id="l-mode">처음이에요</button><button type="button" id="l-x">취소</button><button type="submit" class="pri" id="l-ok">로그인</button></div>
+ </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha256-TsO36HseQcOxHmL/OloGa7jzXMGKnwbql+A+1YlSt4I=" crossorigin="anonymous"></script>
+<script src="config.js"></script>
+<script src="account.js"></script>
+<script src="offer.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

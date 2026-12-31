@@ -171,7 +171,7 @@ document.addEventListener('pointerup',()=>{
  if(d.zone){const term=d.zone.dataset.term;const cur=find(d.id);if((cur?cur.t:'')!==term)place(d.id,term)}
 });
 document.addEventListener('pointercancel',()=>{if(drag)endDrag()});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const t=e.target.closest?.('.tile');if(t){e.preventDefault();openEd(t.dataset.id)}}if(e.key==='Escape'){if($('pov').classList.contains('on')){closePrivacy();return}closeLeave();if($('ov').classList.contains('on'))closeEd();closeLogin();closeReset()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const t=e.target.closest?.('.tile');if(t){e.preventDefault();openEd(t.dataset.id)}}if(e.key==='Escape'){if(closeInfo())return;closeLeave();if($('ov').classList.contains('on'))closeEd();closeLogin();closeReset()}});
 
 document.addEventListener('click',e=>{
  const a=e.target.closest('[data-add]');if(a){openEd(null,a.dataset.add);return}
@@ -262,10 +262,14 @@ $('upf').onchange=async()=>{
 };
 
 /* 개인정보 안내 */
-const closePrivacy=()=>$('pov').classList.remove('on');
-for(const b of document.querySelectorAll('[data-privacy]'))b.onclick=()=>{$('pov').classList.add('on');$('p-x').focus({preventScroll:true});$('pov').firstElementChild.scrollTop=0};
-$('p-x').onclick=closePrivacy;
-$('pov').addEventListener('click',e=>{if(e.target===$('pov'))closePrivacy()});
+/* 읽기만 하는 창: 개인정보 안내, 학점·재수강 규정. 닫으면 열었던 버튼으로 돌아간다 */
+const INFO=['pov','gov'];let infoFrom=null;
+function openInfo(id,x,from){infoFrom=from;$(id).classList.add('on');$(x).focus({preventScroll:true});$(id).firstElementChild.scrollTop=0}
+function closeInfo(){const id=INFO.find(i=>$(i).classList.contains('on'));if(!id)return false;$(id).classList.remove('on');infoFrom?.focus({preventScroll:true});return true}
+for(const b of document.querySelectorAll('[data-privacy]'))b.onclick=()=>openInfo('pov','p-x',b);
+$('guide').onclick=()=>openInfo('gov','g-x',$('guide'));
+$('p-x').onclick=$('g-x').onclick=closeInfo;
+for(const id of INFO)$(id).addEventListener('click',e=>{if(e.target===$(id))closeInfo()});
 
 /* 로그인·로그아웃 */
 function showAccount(){$('login').hidden=!Account.enabled||!!uid;$('logout').hidden=$('leave').hidden=!uid}

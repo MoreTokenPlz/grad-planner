@@ -44,10 +44,20 @@ const TESTS = {
     const x = run(req("r1", "26-2", "F"), custom("재무관리", 3, "k2", "27-1"));
     eq([x.q.total.done, x.q.total.plan, x.gpa, x.why], [0, 3, 0, ["", ""]]);
   },
-  "재수강하면 나중 학기 성적만 쓴다": () => {
+  "재수강하면 높은 성적만 쓴다": () => {
     const x = run(custom("재무관리", 3, "k2", "27-1", "A0"), req("r1", "26-2", "D0"));
-    eq([x.q.total.done, x.gpa, x.why], [3, 4, ["", "재수강 전 성적"]]);
+    eq([x.q.total.done, x.gpa, x.why], [3, 4, ["", "재수강 낮은 성적"]]);
   },
+  "재수강 성적이 더 낮으면 이전 성적을 쓴다": () => {
+    const x = run(req("r1", "26-2", "C+"), custom("재무관리", 3, "k2", "27-1", "D0"));
+    eq([x.q.total.done, x.gpa, x.why], [3, 2.5, ["", "재수강 낮은 성적"]]);
+  },
+  "재수강에서 F를 받아도 이전 학점은 남는다": () => {
+    const x = run(req("r1", "26-2", "D0"), custom("재무관리", 3, "k2", "27-1", "F"));
+    eq([x.q.total.done, x.gpa], [3, 1]);
+  },
+  "재수강 성적이 같으면 먼저 받은 성적을 쓴다": () =>
+    eq(run(custom("재무관리", 3, "k2", "27-1", "C0"), req("r1", "26-2", "C0")).why, ["재수강 낮은 성적", ""]),
   "이름을 모르는 과목은 이름이 같아도 각각 센다": () => {
     const x = run(custom("교양", 3, "k4", "26-2"), custom("교양", 3, "k4", "27-1"));
     eq([x.q.total.plan, x.out.size], [6, 0]);

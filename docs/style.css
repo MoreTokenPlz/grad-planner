@@ -101,3 +101,5 @@ details{margin-top:20px}summary{cursor:pointer;font-weight:500;min-height:44px;d
 .dlg .agree:not([hidden]){display:grid;gap:0}.dlg .agree label{display:flex;gap:10px;align-items:flex-start;color:var(--ink)}.dlg .agree input{width:20px;height:20px;min-height:0;flex:none;margin:0;padding:0}.dlg .agree .link{justify-self:start}
 #w-err{margin:0;font-size:14px;color:var(--warn);min-height:1.4em}
 .privacy{width:min(560px,100%)}.privacy p,.privacy dl{margin:0;font-size:15px}.privacy dt{font-weight:700;margin-top:10px}.privacy dd{margin:2px 0 0}.privacy a{color:var(--teal)}
+.privacy h3{font:700 16px/1.4 "Noto Sans KR",sans-serif;margin:8px 0 0}.privacy ul{margin:0;padding-left:20px;font-size:15px}.privacy li{margin:4px 0}.privacy .src{font-size:13px;color:var(--mut)}
+.privacy table{width:100%;border-collapse:collapse;font-size:15px}.privacy th,.privacy td{padding:8px 4px;border-bottom:1px solid var(--rule);text-align:left}.privacy th{font-weight:400}.privacy td{text-align:right;white-space:nowrap}

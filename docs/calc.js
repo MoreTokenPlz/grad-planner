@@ -49,9 +49,12 @@ function makeCalc(OFFER) {
     return credits ? points / credits : null;
   }
 
+  /** 재수강 성적 비교용 순서. P는 평점이 없지만 이수한 것이므로 F보다 높게 본다 */
+  const rank = (g) => (g === "P" ? 0.5 : GR[g]);
+
   /** 어떤 과목을 학점에 넣을지 정한다.
       - 이름을 아는 과목은 여러 번 넣어도 한 번만 센다. 이름을 모르는 과목(직접 적은 교양 등)은 각각 센다.
-      - 성적이 여러 개면 가장 나중 학기 성적만 쓴다(재수강).
+      - 성적이 여러 개면 가장 높은 성적만 쓰고, 같으면 먼저 받은 성적을 쓴다(재수강. 2026-1 수강 및 학사 안내 14항).
       - 아직 안 들은 과목은 들을 수 없는 학기에 있으면 세지 않는다. 이미 성적이 있으면 실제로 들은 것이므로 센다.
       결과: done 이수, plan 계획, graded 평점에 넣을 과목, out 빠진 과목 id → 이유 */
   function judge(items) {
@@ -62,11 +65,12 @@ function makeCalc(OFFER) {
     }
     for (const same of groups.values()) {
       same.sort((a, b) => at(a.t) - at(b.t));
-      const withGrade = same.filter((i) => i.g), last = withGrade.pop();
-      for (const i of withGrade) out.set(i.id, "재수강 전 성적");
-      if (last) graded.push(last);
-      let counted = !!last && last.g !== "F";
-      if (counted) done.push(last);
+      const withGrade = same.filter((i) => i.g);
+      const best = withGrade.reduce((a, i) => (!a || rank(i.g) > rank(a.g) ? i : a), null);
+      for (const i of withGrade) if (i !== best) out.set(i.id, "재수강 낮은 성적");
+      if (best) graded.push(best);
+      let counted = !!best && best.g !== "F";
+      if (counted) done.push(best);
       for (const i of same.filter((x) => !x.g)) {
         const why = conflict(offInfo(i.n), i.t, items);
         if (why) out.set(i.id, why);

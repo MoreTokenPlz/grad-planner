@@ -94,6 +94,11 @@ const Account = (() => {
     try { await keyStore("readwrite", (s) => s.put(key, userId)); } catch (e) {}
   }
 
+  async function forgetKeys() {
+    keys.clear();
+    try { await keyStore("readwrite", (s) => s.clear()); } catch (e) {}
+  }
+
   const credentials = (studentId, password) => ({
     email: `${studentId}@${cfg.loginDomain}`,
     password,
@@ -140,8 +145,18 @@ const Account = (() => {
     async signOut() {
       const { error } = await client.auth.signOut({ scope: "local" });
       if (error) throw explain(error);
-      keys.clear();
-      try { await keyStore("readwrite", (s) => s.clear()); } catch (e) {}
+      await forgetKeys();
+    },
+    /** 탈퇴: 비밀번호를 다시 확인한 뒤 계정과 계획을 지운다. 되돌릴 수 없다. */
+    async remove(password) {
+      const { data } = await client.auth.getSession();
+      if (!data.session) throw new Error("로그인이 풀렸어요. 다시 로그인한 뒤 탈퇴해 주세요.");
+      const check = await client.auth.signInWithPassword({ email: data.session.user.email, password });
+      if (check.error) throw check.error.code === "invalid_credentials" ? new Error("비밀번호가 맞지 않아요.") : explain(check.error);
+      const { error } = await client.rpc("delete_my_account");
+      if (error) throw error.code === "PGRST202" ? new Error("사이트 설정 문제예요: Supabase에서 delete_account.sql을 실행해야 해요.") : explain(error);
+      try { await client.auth.signOut({ scope: "local" }); } catch (e) {} // 계정은 이미 없으므로 실패해도 된다
+      await forgetKeys();
     },
     /** 다른 탭에서 로그아웃하거나 다른 사람으로 로그인했을 때 알려 준다. */
     onChange(callback) {

@@ -97,3 +97,7 @@ details{margin-top:20px}summary{cursor:pointer;font-weight:500;min-height:44px;d
 .dlg .note{margin:0;font-size:14px;color:var(--ink);background:var(--panel);border-radius:8px;padding:10px 12px}
 #l-err{margin:0;font-size:14px;color:var(--warn);min-height:1.4em}
 .dlg .link{border:0;background:transparent;color:var(--teal);padding:8px 0;margin-right:auto}
+.foot .acts{display:flex;flex-wrap:wrap;gap:8px}.foot [hidden]{display:none}#f-msg{min-height:1.5em}
+.dlg .agree:not([hidden]){display:grid;gap:0}.dlg .agree label{display:flex;gap:10px;align-items:flex-start;color:var(--ink)}.dlg .agree input{width:20px;height:20px;min-height:0;flex:none;margin:0;padding:0}.dlg .agree .link{justify-self:start}
+#w-err{margin:0;font-size:14px;color:var(--warn);min-height:1.4em}
+.privacy{width:min(560px,100%)}.privacy p,.privacy dl{margin:0;font-size:15px}.privacy dt{font-weight:700;margin-top:10px}.privacy dd{margin:2px 0 0}.privacy a{color:var(--teal)}

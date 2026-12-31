@@ -7,7 +7,7 @@
 <meta name="description" content="학기·계절학기 칸에 과목을 끌어다 놓고 성적을 적으면 편입생 졸업요건과 평점을 계산해 주는 수강 계획 도구">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261231">
+<link rel="stylesheet" href="style.css?v=20261231b">
 </head>
 <body>
 <div class="top"><div class="in"><span>만든이: 김진형</span><div class="acct"><span id="status" role="status">불러오는 중…</span><button id="login" type="button" hidden>로그인</button><button id="logout" type="button" hidden>로그아웃</button></div></div></div>
@@ -47,7 +47,9 @@
 <div class="foot">
  <p>성적을 적은 과목은 이수 완료, 성적이 비어 있는 과목은 계획으로 계산돼요. F는 학점이 인정되지 않지만 평점에는 들어가고, P는 학점만 인정돼요. 같은 과목을 두 번 넣으면 한 번만 계산하고, 성적이 둘이면 나중 학기 성적을 써요. 로그인하면 과목과 성적이 비밀번호로 암호화되어 저장되고, 다른 이용자는 물론 사이트 관리자도 내용을 읽을 수 없어요. 관리자에게는 로그인에 쓰는 학번과 가입·저장 시각만 보여요.</p>
  <p>학생이 개인적으로 만든 계획 도구로, 학교 공식 서비스와는 관련이 없어요. 최종 졸업 판정은 학교 졸업사정 결과를 따르세요.</p>
- <button id="reset" type="button">전부 지우기</button>
+ <div class="acts"><button id="down" type="button">계획 내려받기</button><button id="up" type="button">계획 불러오기</button><button id="reset" type="button">전부 지우기</button><button type="button" data-privacy>개인정보 안내</button><button id="leave" type="button" hidden>탈퇴</button></div>
+ <input id="upf" type="file" accept=".csv,text/csv" hidden>
+ <p id="f-msg" role="status"></p>
 </div>
 </main>
 
@@ -72,10 +74,11 @@
 <div class="ov" id="lov" role="dialog" aria-modal="true" aria-labelledby="lt">
  <form class="dlg" id="ldlg">
   <h2 id="lt">로그인</h2>
-  <p class="note">학교 포털 계정이 아니에요. <b>포털 비밀번호를 쓰지 말고</b> 이 사이트에서만 쓸 비밀번호를 정해 주세요. 잊어버리면 저장한 계획도 되찾을 수 없어요.</p>
+  <p class="note">학교 포털 계정이 아니에요. <b>포털 비밀번호를 쓰지 말고</b> 이 사이트에서만 쓸 비밀번호를 정해 주세요. 잊어버리면 저장한 계획도 되찾을 수 없으니, 맨 아래 <b>계획 내려받기</b>로 따로 보관해 두세요.</p>
   <label>학번<input id="l-id" required inputmode="numeric" pattern="[0-9]{8}" maxlength="8" title="숫자 8자리" autocomplete="username"></label>
   <label>비밀번호<input id="l-pw" type="password" required minlength="8" maxlength="72" autocomplete="current-password"></label>
   <label id="l-pw2-row" hidden>비밀번호 확인<input id="l-pw2" type="password" maxlength="72" autocomplete="new-password"></label>
+  <div id="l-agree-row" class="agree" hidden><label><input id="l-agree" type="checkbox">개인정보 안내를 읽었고, 학번과 계획을 저장하는 데 동의해요(필수)</label><button type="button" class="link" data-privacy>안내 보기</button></div>
   <p id="l-err" role="alert"></p>
   <div class="btns"><button type="button" class="link" id="l-mode">처음이에요</button><button type="button" id="l-x">취소</button><button type="submit" class="pri" id="l-ok">로그인</button></div>
  </form>
@@ -89,11 +92,45 @@
  </div>
 </div>
 
+<div class="ov" id="wov" role="dialog" aria-modal="true" aria-labelledby="wt">
+ <form class="dlg" id="wdlg">
+  <h2 id="wt">정말 탈퇴할까요?</h2>
+  <p class="note">계정과 저장된 계획이 <b>바로 지워지고 되돌릴 수 없어요.</b> 계획을 남기려면 취소하고 맨 아래 <b>계획 내려받기</b>를 먼저 누르세요.</p>
+  <label>비밀번호 확인<input id="w-pw" type="password" required maxlength="72" autocomplete="current-password"></label>
+  <p id="w-err" role="alert"></p>
+  <div class="btns"><button type="submit" class="del" id="w-ok">탈퇴하기</button><button type="button" id="w-x">취소</button></div>
+ </form>
+</div>
+
+<div class="ov" id="pov" role="dialog" aria-modal="true" aria-labelledby="pt">
+ <div class="dlg privacy">
+  <h2 id="pt">개인정보 안내</h2>
+  <p>로그인하지 않으면 계획은 이 브라우저에만 저장되고 서버로 보내지 않아요. 아래는 <b>가입했을 때</b>의 내용이에요.</p>
+  <dl>
+   <dt>저장하는 정보</dt>
+   <dd>학번, 비밀번호(원래 값을 알 수 없게 바꿔서 보관), 과목·학기·성적(비밀번호로 암호화해서 보관), 가입·로그인·저장 시각</dd>
+   <dt>쓰는 곳</dt>
+   <dd>로그인하고 계획을 저장했다가 다시 보여 주는 데에만 써요. 광고나 이용 분석에는 쓰지 않아요.</dd>
+   <dt>보관 기간</dt>
+   <dd>탈퇴할 때까지 보관하고, 탈퇴하면 계정과 계획을 바로 지워요.</dd>
+   <dt>이용하는 외부 서비스</dt>
+   <dd>계정과 계획은 Supabase에 보관해요. 사이트 화면은 GitHub, 글꼴과 프로그램 파일은 Google Fonts와 jsDelivr에서 받아 와요. 접속할 때 IP 주소 같은 접속 기록이 이 서비스들에 남을 수 있어요.</dd>
+   <dt>내가 할 수 있는 것</dt>
+   <dd>사이트 맨 아래에서 언제든 계획을 내려받거나 탈퇴할 수 있어요. 동의하지 않아도 로그인 없이 모든 계산 기능을 쓸 수 있어요.</dd>
+   <dt>운영자와 문의</dt>
+   <dd>김진형(학생 개인). <a href="https://github.com/IWANTAXNODECPA/grad-planner/issues" target="_blank" rel="noopener">문의 게시판</a>에 남겨 주세요. 누구나 볼 수 있는 곳이니 학번이나 성적은 적지 마세요.</dd>
+  </dl>
+  <p>시행일: 2026년 12월 31일</p>
+  <div class="btns"><button type="button" class="pri" id="p-x">닫기</button></div>
+ </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha256-TsO36HseQcOxHmL/OloGa7jzXMGKnwbql+A+1YlSt4I=" crossorigin="anonymous"></script>
-<script src="config.js?v=20261231"></script>
-<script src="account.js?v=20261231"></script>
-<script src="offer.js?v=20261231"></script>
-<script src="calc.js?v=20261231"></script>
-<script src="app.js?v=20261231"></script>
+<script src="config.js?v=20261231b"></script>
+<script src="account.js?v=20261231b"></script>
+<script src="offer.js?v=20261231b"></script>
+<script src="calc.js?v=20261231b"></script>
+<script src="planfile.js?v=20261231b"></script>
+<script src="app.js?v=20261231b"></script>
 </body>
 </html>

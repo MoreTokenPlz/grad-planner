@@ -50,7 +50,7 @@ function render(){
  }).join('');
  const tray=REQ.filter(r=>!find(r.id)||!find(r.id).t).map(r=>find(r.id)||{id:r.id,t:'',g:''}).concat(st.items.filter(i=>!reqInfo(i.id)&&!i.t));
  $('tray').innerHTML=(tray.length?tray.map(draw).join(''):'<p>모든 과목이 학기에 들어갔어요.</p>')+'<button type="button" class="add" data-add="">+ 과목 추가</button>';
- $('undo').disabled=!hist.length;$('reset').disabled=!st.items.length;
+ $('undo').disabled=!hist.length;$('reset').disabled=$('down').disabled=!st.items.length;
 }
 function offerList(){
  const ord={k1:0,k2:1,k3:2};
@@ -171,7 +171,7 @@ document.addEventListener('pointerup',()=>{
  if(d.zone){const term=d.zone.dataset.term;const cur=find(d.id);if((cur?cur.t:'')!==term)place(d.id,term)}
 });
 document.addEventListener('pointercancel',()=>{if(drag)endDrag()});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const t=e.target.closest?.('.tile');if(t){e.preventDefault();openEd(t.dataset.id)}}if(e.key==='Escape'){if($('ov').classList.contains('on'))closeEd();closeLogin();closeReset()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const t=e.target.closest?.('.tile');if(t){e.preventDefault();openEd(t.dataset.id)}}if(e.key==='Escape'){if($('pov').classList.contains('on')){closePrivacy();return}closeLeave();if($('ov').classList.contains('on'))closeEd();closeLogin();closeReset()}});
 
 document.addEventListener('click',e=>{
  const a=e.target.closest('[data-add]');if(a){openEd(null,a.dataset.add);return}
@@ -230,20 +230,45 @@ $('dlg').addEventListener('submit',e=>{
  });
 });
 $('undo').onclick=()=>{if(!hist.length)return;st=JSON.parse(hist.pop());render();save()};
-/* 전부 지우기: 확인 팝업을 거친다. 빠르게 두 번 눌러도 지워지지 않게 팝업의 지우기 버튼은 1초 뒤에 켠다 */
-let resetTimer=null;
-function closeReset(){clearTimeout(resetTimer);$('rov').classList.remove('on')}
-$('reset').onclick=()=>{
- $('r-msg').textContent=`넣어 둔 과목 ${st.items.length}개와 성적이 모두 지워져요.${uid?' 계정에 저장된 계획도 함께 지워져요.':''} 창을 닫거나 새로고침하기 전까지는 되돌리기로 살릴 수 있어요.`;
+/* 계획을 통째로 바꾸는 일(전부 지우기, 불러오기)은 확인 팝업을 거친다. 빠르게 두 번 눌러도 실행되지 않게 실행 버튼은 1초 뒤에 켠다 */
+let resetTimer=null,resetRun=null;
+function closeReset(){clearTimeout(resetTimer);resetRun=null;$('rov').classList.remove('on')}
+function askFirst(title,ok,msg,run){
+ $('rt').textContent=title;$('r-ok').textContent=ok;$('r-msg').textContent=msg;resetRun=run;
  $('r-ok').disabled=true;clearTimeout(resetTimer);resetTimer=setTimeout(()=>{$('r-ok').disabled=false},1000);
  $('rov').classList.add('on');$('r-x').focus();
-};
+}
+$('reset').onclick=()=>askFirst('정말 전부 지울까요?','전부 지우기',`넣어 둔 과목 ${st.items.length}개와 성적이 모두 지워져요.${uid?' 계정에 저장된 계획도 함께 지워져요.':''} 창을 닫거나 새로고침하기 전까지는 되돌리기로 살릴 수 있어요.`,()=>{st={v:2,items:[]}});
 $('r-x').onclick=closeReset;
 $('rov').addEventListener('click',e=>{if(e.target===$('rov')&&!$('r-ok').disabled)closeReset()});
-$('r-ok').onclick=()=>{closeReset();commit(()=>{st={v:2,items:[]}})};
+$('r-ok').onclick=()=>{const run=resetRun;closeReset();if(run)commit(run)};
+
+/* 내려받기·불러오기 */
+const planFile=makePlanFile({TERMS,GR,full,reqByName},KN);
+$('down').onclick=()=>{
+ const d=new Date(),day=[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-');
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([planFile.toCsv(st.items)],{type:'text/csv;charset=utf-8'}));
+ a.href=url;a.download=`졸업계획-${day}.csv`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
+ $('f-msg').textContent='계획을 파일로 내려받았어요. 성적이 그대로 보이는 파일이니 보관에 주의하세요.';
+};
+$('up').onclick=()=>$('upf').click();
+$('upf').onchange=async()=>{
+ const f=$('upf').files[0];$('upf').value='';if(!f)return;
+ let got=null;
+ if(f.size<=200000)try{got=planFile.fromCsv(planFile.decode(await f.arrayBuffer()))}catch(e){}
+ if(!got||!got.items.length){$('f-msg').textContent='불러오지 못했어요. 이 사이트에서 내려받은 CSV 파일인지 확인해 주세요.';return}
+ $('f-msg').textContent='';
+ askFirst('이 파일로 바꿀까요?','불러오기',`파일에서 과목 ${got.items.length}개를 찾았어요.${got.bad?` 읽지 못한 ${got.bad}줄은 빠져요.`:''} 지금 넣어 둔 과목 ${st.items.length}개는 파일 내용으로 바뀌어요. 창을 닫거나 새로고침하기 전까지는 되돌리기로 살릴 수 있어요.`,()=>{st=clean({items:got.items})});
+};
+
+/* 개인정보 안내 */
+const closePrivacy=()=>$('pov').classList.remove('on');
+for(const b of document.querySelectorAll('[data-privacy]'))b.onclick=()=>{$('pov').classList.add('on');$('p-x').focus({preventScroll:true});$('pov').firstElementChild.scrollTop=0};
+$('p-x').onclick=closePrivacy;
+$('pov').addEventListener('click',e=>{if(e.target===$('pov'))closePrivacy()});
 
 /* 로그인·로그아웃 */
-function showAccount(){$('login').hidden=!Account.enabled||!!uid;$('logout').hidden=!uid}
+function showAccount(){$('login').hidden=!Account.enabled||!!uid;$('logout').hidden=$('leave').hidden=!uid}
 function openGuest(msg,bad){
  clearTimeout(timer);uid=null;dirty=false;hist=[];
  st=clean(readLocal(GUEST)||readLocal('gradcheck-v1'));
@@ -269,7 +294,7 @@ let joining=false,busy=false;
 function setMode(j){
  joining=j;$('lt').textContent=$('l-ok').textContent=j?'가입하기':'로그인';
  $('l-mode').textContent=j?'이미 가입했어요':'처음이에요';
- $('l-pw2-row').hidden=!j;$('l-pw2').required=j;$('l-pw').autocomplete=j?'new-password':'current-password';$('l-err').textContent='';
+ $('l-pw2-row').hidden=!j;$('l-pw2').required=j;$('l-agree-row').hidden=!j;$('l-agree').required=j;$('l-pw').autocomplete=j?'new-password':'current-password';$('l-err').textContent='';
 }
 function closeLogin(){if(busy)return;$('lov').classList.remove('on');$('ldlg').reset()}
 $('login').onclick=()=>{setMode(false);$('lov').classList.add('on');$('l-id').focus()};
@@ -297,6 +322,21 @@ $('logout').onclick=async()=>{
  if(who)dropLocal(pendingKey(who));
  openGuest('로그아웃했어요');
 };
+
+/* 탈퇴 */
+function closeLeave(){if(busy)return;$('wov').classList.remove('on');$('wdlg').reset();$('w-err').textContent=''}
+$('leave').onclick=()=>{$('wov').classList.add('on');$('w-pw').focus()};
+$('w-x').onclick=closeLeave;
+$('wdlg').addEventListener('submit',async e=>{
+ e.preventDefault();if(busy||!uid)return;
+ const who=uid;let err='';
+ busy=true;$('w-ok').disabled=true;$('w-err').textContent='';
+ clearTimeout(timer);while(sending)await sending;
+ try{await Account.remove($('w-pw').value)}catch(x){err=x.message||'탈퇴하지 못했어요. 잠시 뒤에 다시 해 주세요.'}
+ busy=false;$('w-ok').disabled=false;
+ if(err){$('w-err').textContent=err;if(dirty)push();return}
+ dropLocal(pendingKey(who));closeLeave();openGuest('탈퇴했어요. 계정과 저장된 계획을 지웠어요');
+});
 
 /* 다른 기기에서 고친 내용이 있으면 이 화면으로 돌아올 때 다시 불러온다 */
 async function refresh(){

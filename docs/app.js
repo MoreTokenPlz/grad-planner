@@ -25,15 +25,12 @@ function clean(d){
  return{v:2,items:[]};
 }
 function meters(res){
- const q=requirements(res),g=gpa(res.graded),mg=gpa(res.graded.filter(i=>i.k!=='k4')),f2=x=>x===null?'–':x.toFixed(2);
+ const q=requirements(res),g=gpa(res.graded),f2=x=>x===null?'–':x.toFixed(2);
  const m=(lbl,x)=>{const pd=Math.min(100,x.done/x.need*100),pp=Math.min(100-pd,x.plan/x.need*100);
   const line=x.state==='done'?'<p class="ok">이수 완료</p>':x.state==='plan'?'<p class="pl">계획대로 들으면 충족</p>':`<p class="no">${x.left}학점 부족</p>`;
   return `<div class="m"><b>${lbl}</b><span class="num">${x.done+x.plan}<small> / ${x.need}</small></span><div class="bar"><i class="d" style="width:${pd}%"></i><i class="p" style="width:${pp}%"></i></div><p>완료 ${x.done} · 계획 ${x.plan}</p>${line}</div>`};
- const T=q.total,skip=st.items.map(full).filter(i=>res.out.has(i.id));
+ const T=q.total;
  $('stat').innerHTML=`<div><b>${T.done}</b><span>이수학점</span></div><div><b>${T.plan}</b><span>계획학점</span></div><div><b>${T.need}</b><span>졸업학점</span></div><div><b>${f2(g)}</b><span>평점</span></div>`;
- $('gnote').innerHTML=(g===null?'성적을 입력하면 평점이 계산돼요.':`전공 평점 ${f2(mg)} · 졸업 기준 2.0 ${g>=2?'<b>이상</b>':'<b class="no">미달</b>'}`)
-  +(T.state==='done'?` · <b>${T.need}학점 이수 완료</b>`:T.state==='plan'?` · 계획대로 들으면 ${T.need}학점을 채워요`:` · 계획까지 더해도 ${T.need}학점까지 <b class="no">${T.left}학점</b> 부족`)
-  +(skip.length?`<br><b class="no">학점에서 뺀 과목:</b> ${skip.map(i=>`${esc(i.n)}(${esc(res.out.get(i.id))})`).join(', ')}`:'');
  $('meters').innerHTML=m('전공기초',q.basic)+m('전공필수',q.required)+m('전공(필수+선택)',q.major)+m('본교 총 학점',T);
 }
 function tile(i,out){

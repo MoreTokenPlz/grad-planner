@@ -122,6 +122,15 @@ async function push(){
 /* 끌어다 놓기 (마우스·터치 공통) */
 /* 마우스: 누른 채 움직이면 바로 끌기. 터치: 0.3초 길게 누른 뒤 끌기(그 전에 움직이면 화면 스크롤) */
 let drag=null,loop=null;
+/* 한 번 누르면 편집창, 두 번 빠르게 누르면 학기에서 빼서 보관함으로.
+   두 번째 누름이 올 수 있으므로 편집창은 0.28초 기다렸다가 연다. */
+let tap={id:null,timer:0};
+function dropTap(){clearTimeout(tap.timer);const id=tap.timer?tap.id:null;tap={id:null,timer:0};return id}
+function tapTile(id,second){
+ const it=find(id);
+ if(second&&it&&it.t){place(id,'');return}
+ tap={id,timer:setTimeout(()=>{dropTap();openEd(id)},280)};
+}
 function startDrag(){
  const d=drag;d.on=true;clearTimeout(d.timer);
  const g=d.el.cloneNode(true);g.classList.add('ghost');document.body.appendChild(g);d.ghost=g;d.el.style.opacity='.3';
@@ -152,7 +161,8 @@ function endDrag(){
 }
 document.addEventListener('pointerdown',e=>{
  const t=e.target.closest('.tile');if(!t||e.button>0||drag)return;
- drag={id:t.dataset.id,x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY,el:t,on:false,ghost:null,zone:null,touch:e.pointerType!=='mouse',moved:false};
+ const second=dropTap()===t.dataset.id;
+ drag={id:t.dataset.id,x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY,el:t,on:false,ghost:null,zone:null,touch:e.pointerType!=='mouse',moved:false,second};
  if(drag.touch)drag.timer=setTimeout(()=>{if(drag&&!drag.moved)startDrag()},300);
 });
 document.addEventListener('pointermove',e=>{
@@ -169,7 +179,7 @@ document.addEventListener('touchmove',e=>{if(drag&&drag.on)e.preventDefault()},{
 document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.tile'))e.preventDefault()});
 document.addEventListener('pointerup',()=>{
  if(!drag)return;const wasOn=drag.on,d=endDrag();
- if(!wasOn){openEd(d.id);return}
+ if(!wasOn){tapTile(d.id,d.second);return}
  if(d.zone){const term=d.zone.dataset.term;const cur=find(d.id);if((cur?cur.t:'')!==term)place(d.id,term)}
 });
 document.addEventListener('pointercancel',()=>{if(drag)endDrag()});
@@ -207,14 +217,14 @@ function openEd(id,term,preset){
  $('f-n').value=it.n;$('f-c').value=String(it.c);$('f-k').value=it.k;$('f-t').value=it.t||'';$('f-g').value=it.g||'';
  const fx=!!(id&&reqInfo(id));
  for(const f of['f-n','f-c','f-k'])$(f).disabled=fx;
- $('f-del').style.display=id&&!fx?'':'none';
+ $('f-del').style.display=id&&(!fx||it.t||it.g)?'':'none'; // 필수 과목은 학기나 성적이 있을 때만
  edInfo();
  $('ov').classList.add('on');(fx||preset?$('f-t'):$('f-n')).focus();
 }
 function closeEd(){$('ov').classList.remove('on');editId=null}
 $('f-x').onclick=closeEd;
 $('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeEd()});
-$('f-del').onclick=()=>{const id=editId;closeEd();commit(()=>{st.items=st.items.filter(i=>i.id!==id)})};
+$('f-del').onclick=()=>{const id=editId;closeEd();commit(()=>{st.items=st.items.filter(i=>i.id!==id)}) /* 필수 과목은 지워도 보관함에 다시 나타난다 */};
 $('dlg').addEventListener('submit',e=>{
  e.preventDefault();
  const id=editId,t=$('f-t').value,g=$('f-g').value;

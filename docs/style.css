@@ -71,7 +71,8 @@ body.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .dlg .btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .dlg .btns .del{margin-right:auto;border-color:var(--warn);color:var(--warn)}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
-.tile.w{outline:3px solid var(--warn);outline-offset:-3px}
+/* 전공필수 블록도 빨간색이라, 안쪽에 흰 선을 넣어 경고 테두리가 보이게 한다 */
+.tile.w{outline:3px solid var(--warn);outline-offset:-3px;box-shadow:inset 0 0 0 5px #fff}
 .tile .wn{font-size:11px;font-weight:700;background:#fff;color:#b3261e;padding:0 5px;margin-top:2px}
 .notice{margin:12px 0 0;padding:12px 14px;border:1px solid var(--warn);border-radius:10px;font-size:15px}.notice b{color:var(--warn)}
 .ogrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px;margin-top:12px}

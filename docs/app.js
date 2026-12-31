@@ -10,6 +10,16 @@ const OIDX=new Map(OFFER.map(o=>[norm(o[0]),o]));
 const offInfo=n=>OIDX.get(norm(n))||null;
 const only=o=>o?(o[3].length&&!o[4].length?1:!o[3].length&&o[4].length?2:0):0;
 const yrs=a=>a.length<3?' · '+a.map(y=>"'"+y).join('·')+'년만 개설':'';
+/* 4학년만 듣는 과목: 26-2에 3학년 1학기로 편입하면 27-2부터 4학년 */
+const SENIOR='27-2';
+const senior=o=>!!o&&o[5]==='4학년만 수강 가능';
+/* 그 학기에 들을 수 없는 이유. 문제없으면 빈 글 */
+function conflict(o,t){
+ const w=only(o),sem=/-[12]$/.test(t||'')?+t.slice(-1):0,at=id=>TERMS.findIndex(x=>x.id===id);
+ if(w&&sem&&sem!==w)return w+'학기에만 열려요';
+ if(senior(o)&&t&&at(t)>=0&&at(t)<at(SENIOR))return '4학년만 가능해요';
+ return '';
+}
 function offDesc(o){
  if(!o)return '';
  const w=only(o);
@@ -49,9 +59,8 @@ function meters(){
  $('meters').innerHTML=m('전공기초',sum(i=>i.k==='k1'),14)+m('전공필수',sum(i=>i.k==='k2'),24)+m('전공(필수+선택)',sum(i=>i.k==='k2'||i.k==='k3'),45)+m('본교 총 학점',T,66);
 }
 function tile(i){
- const f=full(i),w=only(offInfo(f.n));
- const sem=/-[12]$/.test(f.t||'')?+f.t.slice(-1):0,bad=w&&sem&&sem!==w;
- return `<button type="button" class="tile ${f.k}${f.g==='F'?' f':''}${bad?' w':''}" data-id="${esc(f.id)}" aria-label="${esc(f.n)} ${f.c}학점 ${f.g||'성적 미입력'}${bad?' '+w+'학기에만 개설':''}"><span>${esc(f.n)}</span><span class="meta"><span>${f.c}학점${w?' · '+w+'학기만':''}</span><span class="g">${esc(f.g||'')}</span></span>${bad?`<span class="wn">${w}학기에만 열려요</span>`:''}</button>`;
+ const f=full(i),o=offInfo(f.n),w=only(o),bad=conflict(o,f.t);
+ return `<button type="button" class="tile ${f.k}${f.g==='F'?' f':''}${bad?' w':''}" data-id="${esc(f.id)}" aria-label="${esc(f.n)} ${f.c}학점 ${f.g||'성적 미입력'}${senior(o)?' 4학년만':''}${bad?' '+bad:''}"><span>${esc(f.n)}</span><span class="meta"><span>${f.c}학점${w?' · '+w+'학기만':''}${senior(o)?' · 4학년만':''}</span><span class="g">${esc(f.g||'')}</span></span>${bad?`<span class="wn">${bad}</span>`:''}</button>`;
 }
 function render(){
  meters();
@@ -199,10 +208,10 @@ document.addEventListener('click',e=>{
 $('f-t').innerHTML='<option value="">보관함(미정)</option>'+TERMS.map(t=>`<option value="${t.id}">${t.n}</option>`).join('');
 $('f-g').innerHTML='<option value="">미입력(계획)</option>'+Object.keys(GR).map(g=>`<option>${g}</option>`).join('');
 function edInfo(){
- const o=offInfo($('f-n').value),t=$('f-t').value,w=only(o),sem=/-[12]$/.test(t)?+t.slice(-1):0;
+ const o=offInfo($('f-n').value),bad=conflict(o,$('f-t').value);
  const p=$('f-info');
- p.textContent=o?(w&&sem&&sem!==w?`이 과목은 ${w}학기에만 열려요. 학기를 확인하세요.`:offDesc(o)):'';
- p.className=w&&sem&&sem!==w?'no':'';
+ p.textContent=bad?`이 과목은 ${bad}. 학기를 확인하세요.`:offDesc(o);
+ p.className=bad?'no':'';
 }
 $('f-n').addEventListener('input',()=>{
  const o=offInfo($('f-n').value);

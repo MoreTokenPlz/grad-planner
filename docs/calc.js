@@ -81,6 +81,15 @@ function makeCalc(OFFER) {
     return { done, plan, graded, out };
   }
 
+  /** 한 학기에 신청할 수 있는 학점을 넘으면 알릴 말. 문제없으면 빈 글.
+      19학점을 넘게 신청할 수 있는 사람도 있으므로(평점 4.00 이상, 이월) 막지 않고 알리기만 한다.
+      모두 성적이 있으면 이미 들은 학기이므로 알리지 않는다. */
+  function overLimit(term, list) {
+    const t = TERMS[at(term)], sum = list.reduce((a, i) => a + i.c, 0);
+    if (!t || list.every((i) => i.g)) return "";
+    return t.s ? (sum > 6 ? "계절학기 최대 6학점을 넘었어요" : "") : sum > 19 ? "기본 19학점을 넘었어요" : "";
+  }
+
   /** 요건 하나의 상태: done 이미 채움, plan 계획대로 들으면 채움, short 부족 */
   function progress(result, filter, need) {
     const sum = (list) => list.filter(filter).reduce((a, i) => a + i.c, 0);
@@ -96,5 +105,5 @@ function makeCalc(OFFER) {
     };
   }
 
-  return { REQ, TERMS, GR, norm, offInfo, reqInfo, reqByName, full, only, senior, conflict, gpa, judge, requirements };
+  return { REQ, TERMS, GR, norm, offInfo, reqInfo, reqByName, full, only, senior, conflict, gpa, judge, overLimit, requirements };
 }

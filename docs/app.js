@@ -1,6 +1,6 @@
 {
 /* 과목 데이터 OFFER 는 offer.js, 요건·학점 계산은 calc.js 에 있다 */
-const {REQ,TERMS,GR,norm,offInfo,reqInfo,reqByName,full,only,senior,conflict,gpa,judge,requirements}=makeCalc(OFFER);
+const {REQ,TERMS,GR,norm,offInfo,reqInfo,reqByName,full,only,senior,conflict,gpa,judge,overLimit,requirements}=makeCalc(OFFER);
 const yrs=a=>a.length<3?' · '+a.map(y=>"'"+y).join('·')+'년만 개설':'';
 function offDesc(o){
  if(!o)return '';
@@ -45,8 +45,8 @@ function render(){
  meters(res);
  $('cols').innerHTML=TERMS.map(t=>{
   const list=st.items.filter(i=>i.t===t.id).map(full);
-  const cr=list.reduce((a,i)=>a+i.c,0),g=gpa(list);
-  return `<div class="col${t.s?' s':''}"><div class="ch"><b>${t.n}</b><span>${cr}학점${g!==null?' · 평점 '+g.toFixed(2):''}</span></div><div class="zone" data-term="${t.id}">${list.map(draw).join('')}<button type="button" class="add" data-add="${t.id}">+ 과목 추가</button></div></div>`;
+  const cr=list.reduce((a,i)=>a+i.c,0),g=gpa(list),over=overLimit(t.id,list);
+  return `<div class="col${t.s?' s':''}"><div class="ch"><b>${t.n}</b><span>${cr}학점${g!==null?' · 평점 '+g.toFixed(2):''}</span></div><div class="zone" data-term="${t.id}">${over?`<p class="over-lim">${over}</p>`:''}${list.map(draw).join('')}<button type="button" class="add" data-add="${t.id}">+ 과목 추가</button></div></div>`;
  }).join('');
  const tray=REQ.filter(r=>!find(r.id)||!find(r.id).t).map(r=>find(r.id)||{id:r.id,t:'',g:''}).concat(st.items.filter(i=>!reqInfo(i.id)&&!i.t));
  $('tray').innerHTML=(tray.length?tray.map(draw).join(''):'<p>모든 과목이 학기에 들어갔어요.</p>')+'<button type="button" class="add" data-add="">+ 과목 추가</button>';
@@ -261,7 +261,6 @@ $('upf').onchange=async()=>{
  askFirst('이 파일로 바꿀까요?','불러오기',`파일에서 과목 ${got.items.length}개를 찾았어요.${got.bad?` 읽지 못한 ${got.bad}줄은 빠져요.`:''} 지금 넣어 둔 과목 ${st.items.length}개는 파일 내용으로 바뀌어요. 창을 닫거나 새로고침하기 전까지는 되돌리기로 살릴 수 있어요.`,()=>{st=clean({items:got.items})});
 };
 
-/* 개인정보 안내 */
 /* 읽기만 하는 창: 개인정보 안내, 학점·재수강 규정. 닫으면 열었던 버튼으로 돌아간다 */
 const INFO=['pov','gov'];let infoFrom=null;
 function openInfo(id,x,from){infoFrom=from;$(id).classList.add('on');$(x).focus({preventScroll:true});$(id).firstElementChild.scrollTop=0}

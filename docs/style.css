@@ -105,3 +105,4 @@ details{margin-top:20px}summary{cursor:pointer;font-weight:500;min-height:44px;d
 .privacy table{width:100%;border-collapse:collapse;font-size:15px}.privacy th,.privacy td{padding:8px 4px;border-bottom:1px solid var(--rule);text-align:left}.privacy th{font-weight:400}.privacy td{text-align:right;white-space:nowrap}
 .over-lim{margin:0;font-size:13px;font-weight:700;color:var(--warn)}
 .lines,.notice,.hint{word-break:keep-all;overflow-wrap:break-word}.lines{margin:8px 0 0;padding-left:18px}.lines li{margin:6px 0}.lines b{color:var(--ink)}.notice p{margin:4px 0 0}.foot h3{font:700 14px/1.4 "Noto Sans KR",sans-serif;color:var(--ink);margin:16px 0 0}.foot .acts{margin-top:20px}
+#guide{display:grid;gap:2px;text-align:left;padding:10px 16px;background:var(--navy);border-color:var(--navy);color:#fff}#guide b{font-weight:700}#guide span{font-size:13px}#guide:hover{filter:brightness(1.12)}

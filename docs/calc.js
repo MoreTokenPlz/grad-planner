@@ -8,11 +8,10 @@ function makeCalc(OFFER) {
     ["r4", "경영정보시스템", 3, "k2"], ["r5", "관리회계", 3, "k2"], ["r6", "중급재무회계1", 3, "k2"],
     ["r7", "경영과학", 3, "k2"], ["r8", "경영전략", 3, "k2"],
   ].map(([id, n, c, k]) => ({ id, n, c, k, fixed: 1 }));
-  const TERMS = [
-    ["26-1", "26-1", 0], ["26-S", "26 여름", 1], ["26-2", "26-2", 0], ["26-W", "26 겨울", 1],
-    ["27-1", "27-1", 0], ["27-S", "27 여름", 1], ["27-2", "27-2", 0], ["27-W", "27 겨울", 1],
-    ["28-1", "28-1", 0], ["28-S", "28 여름", 1], ["28-2", "28-2", 0],
-  ].map(([id, n, s]) => ({ id, n, s }));
+  const TERMS = [25, 26, 27, 28, 29].flatMap((y) => [
+    { id: y + "-1", n: y + "-1", s: 0 }, { id: y + "-S", n: y + " 여름", s: 1 },
+    { id: y + "-2", n: y + "-2", s: 0 }, { id: y + "-W", n: y + " 겨울", s: 1 },
+  ]);
   const GR = { "A+": 4.5, A0: 4, "B+": 3.5, B0: 3, "C+": 2.5, C0: 2, "D+": 1.5, D0: 1, F: 0, P: null };
   const NEED = { basic: 14, required: 24, major: 45, total: 66 };
 
@@ -28,14 +27,25 @@ function makeCalc(OFFER) {
   /** 1학기에만 열리면 1, 2학기에만 열리면 2, 아니면 0 */
   const only = (o) => (o ? (o[3].length && !o[4].length ? 1 : !o[3].length && o[4].length ? 2 : 0) : 0);
   const senior = (o) => !!o && o[5] === "4학년만 수강 가능";
-  /** 4학년이 시작되는 학기. 26-1에 과목이 있으면 26-1을, 없으면(첫 학기 휴학) 26-2를 3학년 1학기로 본다 */
-  const seniorFrom = (items) => (items.some((i) => i.t === "26-1") ? "27-1" : "27-2");
+  /** 4학년이 시작되는 학기의 순서. 편입한 학기부터 다닌 정규학기를 세어 세 번째 학기다.
+      25년 칸에 과목이 있으면 25-1, 없으면 26-1에 편입한 것으로 본다. 휴학(leave)한 학기는 세지 않고,
+      편입한 학기가 비어 있으면 표시하지 않았어도 휴학으로 본다 */
+  function seniorFrom(items, leave) {
+    const first = items.some((i) => /^25-/.test(i.t)) ? "25-1" : "26-1";
+    const attended = TERMS.filter((t) => !t.s && at(t.id) >= at(first) && !leave.includes(t.id)
+      && (t.id !== first || items.some((i) => i.t === first)));
+    return attended[2] ? at(attended[2].id) : TERMS.length;
+  }
+  /** 휴학으로 쓸 수 있는 학기만 남긴다. 계절학기는 빼고, 성적이 있으면 다닌 학기이므로 뺀다 */
+  const cleanLeave = (leave, items) => TERMS.filter((t) => !t.s && leave.includes(t.id)
+    && !items.some((i) => i.t === t.id && i.g)).map((t) => t.id);
 
   /** 그 학기에 들을 수 없는 이유. 문제없으면 빈 글 */
-  function conflict(o, term, items) {
+  function conflict(o, term, items, leave = []) {
+    if (leave.includes(term)) return "휴학한 학기";
     const w = only(o), sem = /-[12]$/.test(term || "") ? +term.slice(-1) : 0;
     if (w && sem && sem !== w) return w + "학기에만 열려요";
-    if (senior(o) && at(term) >= 0 && at(term) < at(seniorFrom(items))) return "4학년만 가능해요";
+    if (senior(o) && at(term) >= 0 && at(term) < seniorFrom(items, leave)) return "4학년만 가능해요";
     return "";
   }
 
@@ -57,7 +67,7 @@ function makeCalc(OFFER) {
       - 성적이 여러 개면 가장 높은 성적만 쓰고, 같으면 먼저 받은 성적을 쓴다(재수강. 2026-1 수강 및 학사 안내 14항).
       - 아직 안 들은 과목은 들을 수 없는 학기에 있으면 세지 않는다. 이미 성적이 있으면 실제로 들은 것이므로 센다.
       결과: done 이수, plan 계획, graded 평점에 넣을 과목, out 빠진 과목 id → 이유 */
-  function judge(items) {
+  function judge(items, leave = []) {
     const done = [], plan = [], graded = [], out = new Map(), groups = new Map();
     for (const i of items.map(full).filter((x) => x.t)) {
       const key = offInfo(i.n) || reqByName(i.n) ? "n:" + norm(i.n) : "i:" + i.id;
@@ -72,7 +82,7 @@ function makeCalc(OFFER) {
       let counted = !!best && best.g !== "F";
       if (counted) done.push(best);
       for (const i of same.filter((x) => !x.g)) {
-        const why = conflict(offInfo(i.n), i.t, items);
+        const why = conflict(offInfo(i.n), i.t, items, leave);
         if (why) out.set(i.id, why);
         else if (counted) out.set(i.id, "중복 과목");
         else { counted = true; plan.push(i); }
@@ -105,5 +115,5 @@ function makeCalc(OFFER) {
     };
   }
 
-  return { REQ, TERMS, GR, norm, offInfo, reqInfo, reqByName, full, only, senior, conflict, gpa, judge, overLimit, requirements };
+  return { REQ, TERMS, GR, norm, offInfo, reqInfo, reqByName, full, only, senior, cleanLeave, conflict, gpa, judge, overLimit, requirements };
 }

@@ -13,10 +13,13 @@ function makePlanFile(calc, KINDS) {
   const unsafe = (s) => s.replace(/^'(?=[=+\-@\t])/, "");
   const cell = (s) => (/[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
 
-  function toCsv(items) {
+  // 휴학한 학기는 과목명과 구분에 모두 "휴학" 이라고 적은 줄로 남긴다.
+  const LEAVE = "휴학";
+
+  function toCsv(items, leave = []) {
     const order = (i) => (i.t ? calc.TERMS.findIndex((t) => t.id === i.t) : 99);
-    const rows = items.map(calc.full).sort((a, b) => order(a) - order(b))
-      .map((i) => [termName(i.t), safe(i.n), KINDS[i.k], String(i.c), i.g]);
+    const rows = items.map(calc.full).concat(leave.map((t) => ({ t, off: 1 }))).sort((a, b) => order(a) - order(b))
+      .map((i) => (i.off ? [termName(i.t), LEAVE, LEAVE, "", ""] : [termName(i.t), safe(i.n), KINDS[i.k], String(i.c), i.g]));
     return "\ufeff" + [HEAD, ...rows].map((r) => r.map(cell).join(",")).join("\r\n") + "\r\n";
   }
 
@@ -37,22 +40,24 @@ function makePlanFile(calc, KINDS) {
     return rows.filter((r) => r.some((c) => c.trim()));
   }
 
-  /** { items, bad } 를 돌려준다. bad 는 읽지 못해 뺀 줄 수. 이 사이트의 파일이 아니면 null */
+  /** { items, leave, bad } 를 돌려준다. bad 는 읽지 못해 뺀 줄 수. 이 사이트의 파일이 아니면 null */
   function fromCsv(text) {
     const [head, ...rows] = parse(text.replace(/^\ufeff/, ""));
     const col = HEAD.map((h) => (head || []).findIndex((c) => c.trim() === h));
     if (col.includes(-1)) return null;
-    const items = [], used = new Set();
+    const items = [], leave = [], used = new Set();
     let bad = 0;
     rows.forEach((r, no) => {
       const [term, name, kind, credit, grade] = col.map((c) => (r[c] || "").trim());
-      const t = termId.get(squash(term)), n = unsafe(name).slice(0, 40), k = kindId.get(squash(kind)), c = Number(credit);
+      const t = termId.get(squash(term));
+      if (squash(kind) === LEAVE) { if (/-[12]$/.test(t || "")) leave.push(t); else bad++; return; }
+      const n = unsafe(name).slice(0, 40), k = kindId.get(squash(kind)), c = Number(credit);
       if (t === undefined || !n || !k || !(Number.isInteger(c) && c >= 1 && c <= 30) || (grade && calc.GR[grade] === undefined)) { bad++; return; }
       const req = calc.reqByName(n), id = req && !used.has(req.id) ? req.id : "f" + no;
       used.add(id);
       items.push({ id, n, c, k, t, g: grade });
     });
-    return { items, bad };
+    return { items, leave, bad };
   }
 
   /** 엑셀에서 다시 저장하면 한글 윈도우 방식(EUC-KR)으로 바뀌기도 하므로 둘 다 읽는다. */

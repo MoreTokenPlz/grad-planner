@@ -7,7 +7,7 @@
 <meta name="description" content="학기·계절학기 칸에 과목을 끌어다 놓고 성적을 적으면 편입생 졸업요건과 평점을 계산해 주는 수강 계획 도구">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20270101k">
+<link rel="stylesheet" href="style.css?v=20270101m">
 </head>
 <body>
 <div class="top"><div class="in"><span>만든이: 김진형</span><div class="acct"><span id="status" role="status">불러오는 중…</span><button id="login" type="button" hidden>로그인</button><button id="logout" type="button" hidden>로그아웃</button></div></div></div>
@@ -34,11 +34,13 @@
    <li>휴대폰에서는 길게 누른 뒤 끌어 주세요.</li>
    <li>한 번 누르면 학기와 성적을 고르거나 삭제할 수 있어요.</li>
    <li>두 번 빠르게 누르면 보관함으로 빠져요.</li>
+   <li>휴학한 학기는 학기 이름 아래 <b>휴학</b>을 눌러 표시하세요.</li>
   </ul></div>
  <div class="tools"><button id="guide" type="button">학점·재수강 규정</button><button id="undo" type="button" disabled>되돌리기</button></div>
 </div>
 <div class="legend"><span class="l1">전공기초</span><span class="l2">전공필수</span><span class="l3">전공선택</span><span class="l4">교양·기타</span></div>
-<p class="swipe">표를 옆으로 밀면 다음 학기가 보여요 <span aria-hidden="true">→</span></p>
+<p class="swipe">표를 옆으로 밀면 다른 학기가 보여요 <span aria-hidden="true">↔</span></p>
+<div class="years" id="years" role="group" aria-label="연도 바로가기"></div>
 <div class="board" id="board"><div class="cols" id="cols"></div></div>
 </section>
 
@@ -57,8 +59,7 @@
   <li>과목을 누르면 보관함에 추가할 수 있어요.</li>
   <li>들을 수 없는 학기에 넣으면 <b>빨간 테두리</b>가 생기고, 학점 계산에서 빠져요.</li>
   <li>성적을 적은 과목은 이미 들은 것으로 보고 계산해요.</li>
-  <li>첫 학기를 휴학했다면 26-1 칸을 비워 두세요.</li>
-  <li>그러면 26-2를 3학년 1학기로 계산해요.</li>
+  <li>수강표에서 휴학을 표시하면, 그 학기를 빼고 몇 학년인지 계산해요.</li>
  </ul>
  <div class="notice"><b>유의사항</b>
   <p>2024~2026년 수강편람을 바탕으로 만들었어요.</p>
@@ -172,11 +173,11 @@
 <div class="ov" id="pov" role="dialog" aria-modal="true" aria-labelledby="pt">
  <div class="dlg privacy">
   <h2 id="pt">개인정보 안내</h2>
-  <p class="note"><b>운영자는 여러분이 넣은 과목, 학기, 성적을 볼 수 없어요.</b> 이 내용은 여러분의 기기에서 비밀번호로 암호화한 뒤에 저장돼요. 운영자는 그 비밀번호를 모르기 때문에, 저장된 자료를 열어도 알아볼 수 없는 글자만 보여요. 운영자가 볼 수 있는 것은 <b>학번과 가입·로그인·저장 시각</b>뿐이에요. 남이 추측하기 쉬운 비밀번호는 피해 주세요.</p>
+  <p class="note"><b>운영자는 여러분이 넣은 과목, 학기, 성적, 휴학 학기를 볼 수 없어요.</b> 이 내용은 여러분의 기기에서 비밀번호로 암호화한 뒤에 저장돼요. 운영자는 그 비밀번호를 모르기 때문에, 저장된 자료를 열어도 알아볼 수 없는 글자만 보여요. 운영자가 볼 수 있는 것은 <b>학번과 가입·로그인·저장 시각</b>뿐이에요. 남이 추측하기 쉬운 비밀번호는 피해 주세요.</p>
   <p>로그인하지 않으면 계획은 이 브라우저에만 저장되고 서버로 보내지 않아요. 아래는 <b>가입했을 때</b>의 내용이에요.</p>
   <dl>
    <dt>저장하는 정보</dt>
-   <dd>학번, 비밀번호(원래 값을 알 수 없게 바꿔서 보관), 과목·학기·성적(비밀번호로 암호화해서 보관), 가입·로그인·저장 시각</dd>
+   <dd>학번, 비밀번호(원래 값을 알 수 없게 바꿔서 보관), 과목·학기·성적·휴학 학기(비밀번호로 암호화해서 보관), 가입·로그인·저장 시각</dd>
    <dt>쓰는 곳</dt>
    <dd>로그인하고 계획을 저장했다가 다시 보여 주는 데에만 써요. 광고나 이용 분석에는 쓰지 않아요.</dd>
    <dt>보관 기간</dt>
@@ -186,7 +187,7 @@
    <dt>내가 할 수 있는 것</dt>
    <dd>이용안내 메뉴에서 언제든 계획을 내려받거나 탈퇴할 수 있어요. 동의하지 않아도 로그인 없이 모든 계산 기능을 쓸 수 있어요.</dd>
    <dt>운영자와 문의</dt>
-   <dd>김진형(학생 개인). <a href="https://github.com/IWANTAXNODECPA/grad-planner/issues" target="_blank" rel="noopener">문의 게시판</a>에 남겨 주세요. 누구나 볼 수 있는 곳이니 학번이나 성적은 적지 마세요.</dd>
+   <dd>김진형(학생 개인). <a href="https://github.com/MoreTokenPlz/grad-planner/issues" target="_blank" rel="noopener">문의 게시판</a>에 남겨 주세요. 누구나 볼 수 있는 곳이니 학번이나 성적은 적지 마세요.</dd>
   </dl>
   <p>시행일: 2026년 12월 31일</p>
   <div class="btns"><button type="button" class="pri" id="p-x">닫기</button></div>
@@ -228,11 +229,11 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha256-TsO36HseQcOxHmL/OloGa7jzXMGKnwbql+A+1YlSt4I=" crossorigin="anonymous"></script>
-<script src="config.js?v=20270101k"></script>
-<script src="account.js?v=20270101k"></script>
-<script src="offer.js?v=20270101k"></script>
-<script src="calc.js?v=20270101k"></script>
-<script src="planfile.js?v=20270101k"></script>
-<script src="app.js?v=20270101k"></script>
+<script src="config.js?v=20270101m"></script>
+<script src="account.js?v=20270101m"></script>
+<script src="offer.js?v=20270101m"></script>
+<script src="calc.js?v=20270101m"></script>
+<script src="planfile.js?v=20270101m"></script>
+<script src="app.js?v=20270101m"></script>
 </body>
 </html>

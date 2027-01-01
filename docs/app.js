@@ -33,9 +33,11 @@ function meters(res){
  $('stat').innerHTML=`<div><b>${T.done}</b><span>이수학점</span></div><div><b>${T.plan}</b><span>계획학점</span></div><div><b>${T.need}</b><span>졸업학점</span></div><div><b>${f2(g)}</b><span>평점</span></div>`;
  $('meters').innerHTML=m('전공기초',q.basic)+m('전공필수',q.required)+m('전공(필수+선택)',q.major)+m('본교 총 학점',T);
 }
+/* 휴대폰의 좁은 칸에서는 가운데 점을 숨기고 다음 줄로 내린다 */
+const sub=t=>`<span class="sub2"><i> · </i>${t}</span>`;
 function tile(i,out){
  const f=full(i),o=offInfo(f.n),w=only(o),bad=conflict(o,f.t,st.items)||out.get(f.id)||'';
- return `<button type="button" class="tile ${f.k}${f.g==='F'?' f':''}${bad?' w':''}" data-id="${esc(f.id)}" aria-label="${esc(f.n)} ${f.c}학점 ${f.g||'성적 미입력'}${senior(o)?' 4학년만':''}${bad?' '+bad:''}"><span>${esc(f.n)}</span><span class="meta"><span>${f.c}학점${w?' · '+w+'학기만':''}${senior(o)?' · 4학년만':''}</span><span class="g">${esc(f.g||'')}</span></span>${bad?`<span class="wn">${bad}</span>`:''}</button>`;
+ return `<button type="button" class="tile ${f.k}${f.g==='F'?' f':''}${bad?' w':''}" data-id="${esc(f.id)}" aria-label="${esc(f.n)} ${f.c}학점 ${f.g||'성적 미입력'}${senior(o)?' 4학년만':''}${bad?' '+bad:''}"><span>${esc(f.n)}</span><span class="meta"><span>${f.c}학점${w?sub(w+'학기만'):''}${senior(o)?sub('4학년만'):''}</span><span class="g">${esc(f.g||'')}</span></span>${bad?`<span class="wn">${bad}</span>`:''}</button>`;
 }
 function render(){
  const res=judge(st.items),draw=i=>tile(i,res.out);
@@ -43,7 +45,7 @@ function render(){
  $('cols').innerHTML=TERMS.map(t=>{
   const list=st.items.filter(i=>i.t===t.id).map(full);
   const cr=list.reduce((a,i)=>a+i.c,0),g=gpa(list),over=overLimit(t.id,list);
-  return `<div class="col${t.s?' s':''}"><div class="ch"><b>${t.n}</b><span>${cr}학점${g!==null?' · 평점 '+g.toFixed(2):''}</span></div><div class="zone" data-term="${t.id}">${over?`<p class="over-lim">${over}</p>`:''}${list.map(draw).join('')}<button type="button" class="add" data-add="${t.id}">+ 과목 추가</button></div></div>`;
+  return `<div class="col${t.s?' s':''}"><div class="ch"><b>${t.n}</b><span>${cr}학점${g!==null?sub('평점 '+g.toFixed(2)):''}</span></div><div class="zone" data-term="${t.id}">${over?`<p class="over-lim">${over}</p>`:''}${list.map(draw).join('')}<button type="button" class="add" data-add="${t.id}" aria-label="${t.n}에 과목 추가">+ <span class="wide">과목 </span>추가</button></div></div>`;
  }).join('');
  const tray=REQ.filter(r=>!find(r.id)||!find(r.id).t).map(r=>find(r.id)||{id:r.id,t:'',g:''}).concat(st.items.filter(i=>!reqInfo(i.id)&&!i.t));
  $('tray').innerHTML=(tray.length?tray.map(draw).join(''):'<p>모든 과목이 학기에 들어갔어요.</p>')+'<button type="button" class="add" data-add="">+ 과목 추가</button>';
@@ -109,16 +111,18 @@ async function push(){
 let drag=null,loop=null;
 /* 한 번 누르면 편집창, 두 번 빠르게 누르면 학기에서 빼서 보관함으로.
    두 번째 누름이 올 수 있으므로 편집창은 0.28초 기다렸다가 연다. */
-let tap={id:null,timer:0};
+let tap={id:null,timer:0},mute=0;
+/* 터치로 두 번 눌러 블록을 빼면 아래 버튼이 손가락 밑으로 올라와 함께 눌릴 수 있어서, 잠깐 동안의 클릭은 무시한다 */
+document.addEventListener('click',e=>{if(e.isTrusted&&Date.now()<mute){e.preventDefault();e.stopPropagation()}},true);
 function dropTap(){clearTimeout(tap.timer);const id=tap.timer?tap.id:null;tap={id:null,timer:0};return id}
 function tapTile(id,second){
  const it=find(id);
- if(second&&it&&it.t){place(id,'');return}
+ if(second&&it&&it.t){mute=Date.now()+400;place(id,'');return}
  tap={id,timer:setTimeout(()=>{dropTap();openEd(id)},280)};
 }
 function startDrag(){
  const d=drag;d.on=true;clearTimeout(d.timer);
- const g=d.el.cloneNode(true);g.classList.add('ghost');document.body.appendChild(g);d.ghost=g;d.el.style.opacity='.3';
+ const g=d.el.cloneNode(true);g.classList.add('ghost');g.style.width=Math.min(150,d.el.offsetWidth)+'px';document.body.appendChild(g);d.ghost=g;d.el.style.opacity='.3';
  document.body.classList.add('dragging');
  try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}
  moveGhost();
@@ -126,7 +130,7 @@ function startDrag(){
 }
 function moveGhost(){
  const d=drag;if(!d||!d.ghost)return;
- d.ghost.style.left=(d.cx-60)+'px';d.ghost.style.top=(d.cy-24)+'px';
+ d.ghost.style.left=(d.cx-d.ghost.offsetWidth*.4)+'px';d.ghost.style.top=(d.cy-24)+'px';
  const z=document.elementFromPoint(d.cx,d.cy)?.closest('[data-term]')||null;
  if(z!==d.zone){d.zone?.classList.remove('over');z?.classList.add('over');d.zone=z}
 }
@@ -134,8 +138,8 @@ function autoScroll(){
  const d=drag;if(!d||!d.on)return;
  const edge=Math.min(70,innerHeight*.12);
  if(d.cy<edge)scrollBy(0,-12);else if(d.cy>innerHeight-edge)scrollBy(0,12);
- const bd=$('board'),b=bd.getBoundingClientRect();
- if(d.cy>b.top&&d.cy<b.bottom){if(d.cx>b.right-44)bd.scrollLeft+=10;else if(d.cx<b.left+44)bd.scrollLeft-=10}
+ const bd=$('board'),b=bd.getBoundingClientRect(),cw=$('cols').firstElementChild.offsetWidth,side=cw*.29,step=cw/(cw<110?24:15); // 칸 너비에 맞춘 옆 넘김
+ if(d.cy>b.top&&d.cy<b.bottom){if(d.cx>b.right-side)bd.scrollLeft+=step;else if(d.cx<b.left+side)bd.scrollLeft-=step}
  moveGhost();
 }
 function endDrag(){
@@ -180,6 +184,20 @@ document.addEventListener('click',e=>{
   openEd(null,'',{n:o[0],c:o[2],k:o[1]});return}
 });
 
+/* 위쪽 메뉴. 주소의 #plan, #terms, #help 로 나누어 뒤로 가기와 새로고침이 그대로 통한다 */
+const TABS=['plan','terms','help'];let tab='plan',toastTimer=null;
+function showTab(){
+ const k=location.hash.slice(1);tab=TABS.includes(k)?k:'plan';
+ for(const t of TABS)$('tab-'+t).hidden=t!==tab;
+ for(const e of document.querySelectorAll('[data-plan]'))e.hidden=tab!=='plan';
+ for(const l of $('tabs').querySelectorAll('a'))l.hash==='#'+tab?l.setAttribute('aria-current','page'):l.removeAttribute('aria-current');
+ $('toast').hidden=true;
+}
+addEventListener('hashchange',()=>{showTab();const y=$('tabs').previousElementSibling.offsetHeight;if(scrollY>y)scrollTo(0,y)});
+showTab();
+/* 수강표가 안 보이는 메뉴에서 계획을 바꾸면 바뀌었다고 알려 준다 */
+function tell(t){if(tab==='plan')return;$('toast-t').textContent=t;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('toast').hidden=true},8000)}
+
 /* 편집창 */
 $('f-t').innerHTML='<option value="">보관함(미정)</option>'+TERMS.map(t=>`<option value="${t.id}">${t.n}</option>`).join('');
 $('f-g').innerHTML='<option value="">미입력(계획)</option>'+Object.keys(GR).map(g=>`<option>${g}</option>`).join('');
@@ -214,7 +232,7 @@ function openEd(id,term,preset){
 function closeEd(){$('ov').classList.remove('on');editId=null}
 $('f-x').onclick=closeEd;
 $('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeEd()});
-$('f-del').onclick=()=>{const id=editId;closeEd();commit(()=>{st.items=st.items.filter(i=>i.id!==id)}) /* 필수 과목은 지워도 보관함에 다시 나타난다 */};
+$('f-del').onclick=()=>{const id=editId;closeEd();commit(()=>{st.items=st.items.filter(i=>i.id!==id)});tell('과목을 뺐어요.') /* 필수 과목은 지워도 보관함에 다시 나타난다 */};
 $('dlg').addEventListener('submit',e=>{
  e.preventDefault();
  const n=$('f-n').value.trim();if(!editId&&!n){$('f-n').focus();return}
@@ -225,6 +243,7 @@ $('dlg').addEventListener('submit',e=>{
   if(id){const it=find(id);Object.assign(it,{n,c:+$('f-c').value,k:$('f-k').value,t,g});return}
   st.items.push({id:'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),n,c:+$('f-c').value,k:$('f-k').value,t,g});
  });
+ tell(t?TERMS.find(x=>x.id===t).n+' 칸에 넣었어요.':'보관함에 넣었어요.');
 });
 $('undo').onclick=()=>{if(!hist.length)return;st=JSON.parse(hist.pop());render();save()};
 /* 계획을 통째로 바꾸는 일(전부 지우기, 불러오기)은 확인 팝업을 거친다. 빠르게 두 번 눌러도 실행되지 않게 실행 버튼은 1초 뒤에 켠다 */
@@ -235,10 +254,10 @@ function askFirst(title,ok,msg,run){
  $('r-ok').disabled=true;clearTimeout(resetTimer);resetTimer=setTimeout(()=>{$('r-ok').disabled=false},1000);
  $('rov').classList.add('on');$('r-x').focus();
 }
-$('reset').onclick=()=>askFirst('정말 전부 지울까요?','전부 지우기',`넣어 둔 과목 ${st.items.length}개와 성적이 모두 지워져요.${uid?' 계정에 저장된 계획도 함께 지워져요.':''} 창을 닫거나 새로고침하기 전까지는 되돌리기로 살릴 수 있어요.`,()=>{st={v:2,items:[]}});
+$('reset').onclick=()=>askFirst('정말 전부 지울까요?','전부 지우기',`넣어 둔 과목 ${st.items.length}개와 성적이 모두 지워져요.${uid?' 계정에 저장된 계획도 함께 지워져요.':''} 창을 닫거나 새로고침하기 전까지는 내 계획의 되돌리기로 살릴 수 있어요.`,()=>{st={v:2,items:[]}});
 $('r-x').onclick=closeReset;
 $('rov').addEventListener('click',e=>{if(e.target===$('rov')&&!$('r-ok').disabled)closeReset()});
-$('r-ok').onclick=()=>{const run=resetRun;closeReset();if(run)commit(run)};
+$('r-ok').onclick=()=>{const run=resetRun;closeReset();if(run){commit(run);tell('계획을 바꿨어요.')}};
 
 /* 내려받기·불러오기 */
 const planFile=makePlanFile({TERMS,GR,full,reqByName},KN);
@@ -255,7 +274,7 @@ $('upf').onchange=async()=>{
  if(f.size<=200000)try{got=planFile.fromCsv(planFile.decode(await f.arrayBuffer()))}catch(e){}
  if(!got||!got.items.length){$('f-msg').textContent='불러오지 못했어요. 이 사이트에서 내려받은 CSV 파일인지 확인해 주세요.';return}
  $('f-msg').textContent='';
- askFirst('이 파일로 바꿀까요?','불러오기',`파일에서 과목 ${got.items.length}개를 찾았어요.${got.bad?` 읽지 못한 ${got.bad}줄은 빠져요.`:''} 지금 넣어 둔 과목 ${st.items.length}개는 파일 내용으로 바뀌어요. 창을 닫거나 새로고침하기 전까지는 되돌리기로 살릴 수 있어요.`,()=>{st=clean({items:got.items})});
+ askFirst('이 파일로 바꿀까요?','불러오기',`파일에서 과목 ${got.items.length}개를 찾았어요.${got.bad?` 읽지 못한 ${got.bad}줄은 빠져요.`:''} 지금 넣어 둔 과목 ${st.items.length}개는 파일 내용으로 바뀌어요. 창을 닫거나 새로고침하기 전까지는 내 계획의 되돌리기로 살릴 수 있어요.`,()=>{st=clean({items:got.items})});
 };
 
 /* 읽기만 하는 창: 개인정보 안내, 학점·재수강 규정. 닫으면 열었던 버튼으로 돌아간다 */

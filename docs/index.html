@@ -7,18 +7,20 @@
 <meta name="description" content="학기·계절학기 칸에 과목을 끌어다 놓고 성적을 적으면 편입생 졸업요건과 평점을 계산해 주는 수강 계획 도구">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20270101h">
+<link rel="stylesheet" href="style.css?v=20270101i">
 </head>
 <body>
 <div class="top"><div class="in"><span>만든이: 김진형</span><div class="acct"><span id="status" role="status">불러오는 중…</span><button id="login" type="button" hidden>로그인</button><button id="logout" type="button" hidden>로그아웃</button></div></div></div>
+<nav class="tabs" id="tabs" aria-label="메뉴"><div class="in"><a href="#plan" aria-current="page">내 계획</a><a href="#terms">개설 학기</a><a href="#help">이용 안내</a></div></nav>
 <header class="hd"><div class="in">
  <img class="ic" src="character.png" alt="" width="96" height="96">
  <div><h1>중앙대학교 우선선발 편입생 졸업요건 도우미</h1>
  <p class="sub">경영학부 3학년 편입(공인회계사 1차 합격자 우선선발) 기준</p>
- <ul class="need"><li class="t">졸업 <b>66</b>학점</li><li>전공기초 <b>14</b></li><li>전공필수 <b>24</b></li><li>전공선택 <b>21</b></li><li>교양·자유 <b>7</b></li><li>평점 <b>2.0</b> 이상</li></ul>
- <p class="sub">7학점은 교양 대신 전공선택으로 채워도 돼요. 학과에 확인하세요.</p></div>
+ <div data-plan><ul class="need"><li class="t">졸업 <b>66</b>학점</li><li>전공기초 <b>14</b></li><li>전공필수 <b>24</b></li><li>전공선택 <b>21</b></li><li>교양·자유 <b>7</b></li><li>평점 <b>2.0</b> 이상</li></ul>
+ <p class="sub">7학점은 교양 대신 전공선택으로 채워도 돼요. 학과에 확인하세요.</p></div></div>
 </div></header>
 <main>
+<div class="panel" id="tab-plan">
 <div class="row1">
  <section class="card prof"><h2>내 졸업 현황</h2><div class="stat" id="stat"></div></section>
  <section class="card"><h2>요건별 이수 현황</h2><div class="meters" id="meters"></div></section>
@@ -46,6 +48,9 @@
  <div class="tray" id="tray" data-term=""></div>
 </section>
 
+</div>
+
+<div class="panel" id="tab-terms" hidden>
 <section class="card">
  <h2>한 학기에만 열리는 과목</h2>
  <ul class="hint lines">
@@ -67,32 +72,46 @@
  </ul>
 </section>
 
-<div class="foot">
- <h3>학점 계산</h3>
- <ul class="lines">
+</div>
+
+<div class="panel" id="tab-help" hidden>
+<section class="card">
+ <h2>학점 계산</h2>
+ <ul class="hint lines">
   <li>성적을 적으면 이수, 비워 두면 계획이에요.</li>
   <li>F는 학점은 빠지고 평점에는 들어가요.</li>
   <li>P는 학점만 인정돼요.</li>
   <li>같은 과목을 두 번 넣으면 한 번만 계산해요.</li>
   <li>재수강해서 성적이 둘이면 높은 성적을 써요.</li>
  </ul>
- <h3>저장과 개인정보</h3>
- <ul class="lines">
+</section>
+<section class="card">
+ <h2>저장과 개인정보</h2>
+ <ul class="hint lines">
   <li>로그인하면 과목과 성적을 암호화해서 저장해요.</li>
   <li>다른 이용자도, 사이트 관리자도 내용을 볼 수 없어요.</li>
   <li>관리자에게는 학번과 가입·로그인·저장 시각만 보여요.</li>
  </ul>
+ <div class="acts"><button type="button" data-privacy>개인정보 안내</button></div>
+</section>
+<section class="card">
+ <h2>내 계획 관리</h2>
+ <div class="acts"><button id="down" type="button">계획 내려받기</button><button id="up" type="button">계획 불러오기</button><button id="reset" type="button">전부 지우기</button><button id="leave" type="button" hidden>탈퇴</button></div>
+ <input id="upf" type="file" accept=".csv,text/csv" hidden>
+ <p id="f-msg" role="status"></p>
+</section>
+</div>
+
+<div class="foot">
  <h3>꼭 확인하세요</h3>
  <ul class="lines">
   <li>학생이 개인적으로 만든 계획 도구예요.</li>
   <li>학교 공식 서비스와는 관련이 없어요.</li>
   <li>최종 졸업 판정은 학교 졸업사정 결과를 따르세요.</li>
  </ul>
- <div class="acts"><button id="down" type="button">계획 내려받기</button><button id="up" type="button">계획 불러오기</button><button id="reset" type="button">전부 지우기</button><button type="button" data-privacy>개인정보 안내</button><button id="leave" type="button" hidden>탈퇴</button></div>
- <input id="upf" type="file" accept=".csv,text/csv" hidden>
- <p id="f-msg" role="status"></p>
 </div>
 </main>
+<div class="toast" id="toast" role="status" hidden><span id="toast-t"></span><a href="#plan">내 계획 보기</a></div>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="dt">
  <form class="dlg" id="dlg">
@@ -136,7 +155,7 @@
 <div class="ov" id="wov" role="dialog" aria-modal="true" aria-labelledby="wt">
  <form class="dlg" id="wdlg">
   <h2 id="wt">정말 탈퇴할까요?</h2>
-  <p class="note">계정과 저장된 계획이 <b>바로 지워지고 되돌릴 수 없어요.</b> 계획을 남기려면 취소하고 맨 아래 <b>계획 내려받기</b>를 먼저 누르세요.</p>
+  <p class="note">계정과 저장된 계획이 <b>바로 지워지고 되돌릴 수 없어요.</b> 계획을 남기려면 취소하고 이용 안내의 <b>계획 내려받기</b>를 먼저 누르세요.</p>
   <label>비밀번호 확인<input id="w-pw" type="password" required maxlength="72" autocomplete="current-password"></label>
   <p id="w-err" role="alert"></p>
   <div class="btns"><button type="submit" class="del" id="w-ok">탈퇴하기</button><button type="button" id="w-x">취소</button></div>
@@ -158,7 +177,7 @@
    <dt>이용하는 외부 서비스</dt>
    <dd>계정과 계획은 Supabase에 보관해요. 사이트 화면은 GitHub, 글꼴과 프로그램 파일은 Google Fonts와 jsDelivr에서 받아 와요. 접속할 때 IP 주소 같은 접속 기록이 이 서비스들에 남을 수 있어요.</dd>
    <dt>내가 할 수 있는 것</dt>
-   <dd>사이트 맨 아래에서 언제든 계획을 내려받거나 탈퇴할 수 있어요. 동의하지 않아도 로그인 없이 모든 계산 기능을 쓸 수 있어요.</dd>
+   <dd>이용 안내 메뉴에서 언제든 계획을 내려받거나 탈퇴할 수 있어요. 동의하지 않아도 로그인 없이 모든 계산 기능을 쓸 수 있어요.</dd>
    <dt>운영자와 문의</dt>
    <dd>김진형(학생 개인). <a href="https://github.com/IWANTAXNODECPA/grad-planner/issues" target="_blank" rel="noopener">문의 게시판</a>에 남겨 주세요. 누구나 볼 수 있는 곳이니 학번이나 성적은 적지 마세요.</dd>
   </dl>
@@ -202,11 +221,11 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha256-TsO36HseQcOxHmL/OloGa7jzXMGKnwbql+A+1YlSt4I=" crossorigin="anonymous"></script>
-<script src="config.js?v=20270101h"></script>
-<script src="account.js?v=20270101h"></script>
-<script src="offer.js?v=20270101h"></script>
-<script src="calc.js?v=20270101h"></script>
-<script src="planfile.js?v=20270101h"></script>
-<script src="app.js?v=20270101h"></script>
+<script src="config.js?v=20270101i"></script>
+<script src="account.js?v=20270101i"></script>
+<script src="offer.js?v=20270101i"></script>
+<script src="calc.js?v=20270101i"></script>
+<script src="planfile.js?v=20270101i"></script>
+<script src="app.js?v=20270101i"></script>
 </body>
 </html>

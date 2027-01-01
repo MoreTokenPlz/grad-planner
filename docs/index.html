@@ -7,7 +7,7 @@
 <meta name="description" content="학기·계절학기 칸에 과목을 끌어다 놓고 성적을 적으면 편입생 졸업요건과 평점을 계산해 주는 수강 계획 도구">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20270101w">
+<link rel="stylesheet" href="style.css?v=20270101x">
 </head>
 <body>
 <div class="top"><div class="in"><span>만든이: 김진형</span><div class="acct"><span id="status" role="status">불러오는 중…</span><button id="login" type="button" hidden>로그인</button><button id="logout" type="button" hidden>로그아웃</button></div></div></div>
@@ -23,7 +23,7 @@
  <section class="card prof"><h2>내 졸업 현황</h2><div class="stat" id="stat"></div><button id="pdf" type="button">성적표 PDF로 한 번에 넣기</button></section>
  <section class="card"><h2>요건별 이수 현황</h2><div class="meters" id="meters"></div>
   <div class="final"><div class="passes" id="passes"><div class="pass" data-pass="exam"><span id="pn-exam"><b>졸업시험</b><small>통과하면 켜기</small></span><button type="button" role="switch" aria-checked="false" aria-labelledby="pn-exam"><i></i></button></div></div>
-  <div class="light red" id="light" role="status"><i></i><div><b id="light-t"></b><p id="light-d"></p></div></div></div></section>
+  <div class="light red" id="light" role="status"><i></i><b id="light-t"></b></div><p id="light-d"></p></div></section>
 </div>
 
 <section class="card">
@@ -275,12 +275,12 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha256-TsO36HseQcOxHmL/OloGa7jzXMGKnwbql+A+1YlSt4I=" crossorigin="anonymous"></script>
-<script src="config.js?v=20270101w"></script>
-<script src="account.js?v=20270101w"></script>
-<script src="offer.js?v=20270101w"></script>
-<script src="calc.js?v=20270101w"></script>
-<script src="planfile.js?v=20270101w"></script>
-<script src="gradepdf.js?v=20270101w"></script>
-<script src="app.js?v=20270101w"></script>
+<script src="config.js?v=20270101x"></script>
+<script src="account.js?v=20270101x"></script>
+<script src="offer.js?v=20270101x"></script>
+<script src="calc.js?v=20270101x"></script>
+<script src="planfile.js?v=20270101x"></script>
+<script src="gradepdf.js?v=20270101x"></script>
+<script src="app.js?v=20270101x"></script>
 </body>
 </html>

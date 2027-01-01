@@ -1,6 +1,6 @@
 {
 /* 과목 데이터 OFFER 는 offer.js, 요건·학점 계산은 calc.js 에 있다 */
-const {REQ,TERMS,GR,norm,offInfo,reqInfo,reqByName,full,only,senior,yearLabel,cleanLeave,conflict,gpa,judge,overLimit,requirements}=makeCalc(OFFER);
+const {PASS,cleanPass,missing,REQ,TERMS,GR,norm,offInfo,reqInfo,reqByName,full,only,senior,yearLabel,cleanLeave,conflict,gpa,judge,overLimit,requirements}=makeCalc(OFFER);
 const yrs=a=>a.length<3?' · '+a.map(y=>"'"+y).join('·')+'년만 개설':'';
 function offDesc(o){
  if(!o)return '';
@@ -10,18 +10,18 @@ function offDesc(o){
 const KN={k1:'전공기초',k2:'전공필수',k3:'전공선택',k4:'교양·기타'};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const blank=()=>({v:2,items:[],leave:[]}); // leave: 휴학한 정규학기
+const blank=()=>({v:2,items:[],leave:[],pass:[]}); // leave: 휴학한 정규학기, pass: 직접 켠 요건(졸업시험)
 let st=blank(),hist=[],editId=null;
 
 const status=(t,bad)=>{const s=$('status');s.textContent=t;s.className=bad?'bad':''};
 const find=id=>st.items.find(i=>i.id===id);
 function clean(d){
- if(d&&Array.isArray(d.items)){const items=d.items.filter(i=>i&&i.id).map(i=>({id:String(i.id),n:String(i.n||''),c:+i.c||0,k:KN[i.k]?i.k:'k4',t:String(i.t||''),g:GR[i.g]!==undefined?i.g:''}));return{v:2,items,leave:cleanLeave(Array.isArray(d.leave)?d.leave:[],items)}}
+ if(d&&Array.isArray(d.items)){const items=d.items.filter(i=>i&&i.id).map(i=>({id:String(i.id),n:String(i.n||''),c:+i.c||0,k:KN[i.k]?i.k:'k4',t:String(i.t||''),g:GR[i.g]!==undefined?i.g:''}));return{v:2,items,leave:cleanLeave(Array.isArray(d.leave)?d.leave:[],items),pass:cleanPass(d.pass)}}
  if(d&&d.assign){ // v1 → v2
   const items=[];
   for(const[c,t]of Object.entries(d.assign))if(reqInfo(c))items.push({id:c,t:t.slice(2),g:''});
   for(const[t,v]of Object.entries(d.totals||{})){const tt=t.slice(2);const req=items.filter(i=>i.t===tt).reduce((a,i)=>a+reqInfo(i.id).c,0);if(v-req>0)items.push({id:'u'+tt,n:'기타 과목(미입력)',c:v-req,k:'k4',t:tt,g:''})}
-  return{v:2,items,leave:[]};
+  return{v:2,items,leave:[],pass:[]};
  }
  return blank();
 }
@@ -33,6 +33,14 @@ function meters(res){
  const T=q.total;
  $('stat').innerHTML=`<div><b>${T.done}</b><span>이수학점</span></div><div><b>${T.plan}</b><span>계획학점</span></div><div><b>${T.need}</b><span>졸업학점</span></div><div><b>${f2(g)}</b><span>평점</span></div>`;
  $('meters').innerHTML=m('전공기초',q.basic)+m('전공필수',q.required)+m('전공(필수+선택)',q.major)+m('본교 총 학점',T);
+ final(missing(res,st.pass));
+}
+/* 졸업시험 스위치와 최종 결과. 스위치는 새로 그리지 않고 값만 바꿔야 부드럽게 움직인다 */
+function final(left){
+ for(const b of document.querySelectorAll('[data-pass] button'))b.setAttribute('aria-checked',st.pass.includes(b.parentNode.dataset.pass));
+ $('light').className='light '+(left.length?'red':'green');
+ $('light-t').textContent=left.length?'졸업요건 미충족':'졸업요건 충족';
+ $('light-d').textContent=left.length?'남은 요건: '+left.join(', '):'최종 판정은 학교 졸업사정을 따르세요.';
 }
 /* 휴대폰의 좁은 칸에서는 가운데 점을 숨기고 다음 줄로 내린다 */
 const sub=t=>`<span class="sub2"><i> · </i>${t}</span>`;
@@ -51,7 +59,7 @@ function render(){
  }).join('');
  const tray=REQ.filter(r=>!find(r.id)||!find(r.id).t).map(r=>find(r.id)||{id:r.id,t:'',g:''}).concat(st.items.filter(i=>!reqInfo(i.id)&&!i.t));
  $('tray').innerHTML=(tray.length?tray.map(draw).join(''):'<p>모든 과목이 학기에 들어갔어요.</p>')+'<button type="button" class="add" data-add="">+ 과목 추가</button>';
- $('undo').disabled=!hist.length;$('reset').disabled=$('down').disabled=!st.items.length&&!st.leave.length;
+ $('undo').disabled=!hist.length;$('reset').disabled=$('down').disabled=!st.items.length&&!st.leave.length&&!st.pass.length;
 }
 function offerList(){
  const ord={k1:0,k2:1,k3:2};
@@ -85,6 +93,11 @@ $('cols').addEventListener('click',e=>{
  const b=e.target.closest('[data-leave]');if(!b)return;const t=b.dataset.leave;
  commit(()=>{st.leave=st.leave.includes(t)?st.leave.filter(x=>x!==t):st.leave.concat(t)});
  $('cols').querySelector(`[data-leave="${t}"]`)?.focus({preventScroll:true});
+});
+/* 글자를 눌러도 스위치가 움직이게 줄 전체에서 받는다 */
+$('passes').addEventListener('click',e=>{
+ const r=e.target.closest('[data-pass]');if(!r)return;const p=r.dataset.pass;
+ commit(()=>{st.pass=cleanPass(st.pass.includes(p)?st.pass.filter(x=>x!==p):st.pass.concat(p))});
 });
 /* 저장
    - 로그인 전: 이 브라우저(GUEST)에만 저장한다.
@@ -274,16 +287,16 @@ function askFirst(title,ok,msg,run){
  $('r-ok').disabled=true;clearTimeout(resetTimer);resetTimer=setTimeout(()=>{$('r-ok').disabled=false},1000);
  $('rov').classList.add('on');$('r-x').focus({preventScroll:true});$('rov').firstElementChild.scrollTop=0;
 }
-$('reset').onclick=()=>askFirst('정말 전부 지울까요?','전부 지우기',`넣어 둔 과목 ${st.items.length}개와 성적, 휴학 표시가 모두 지워져요.${uid?' 계정에 저장된 계획도 함께 지워져요.':''} 창을 닫거나 새로고침하기 전까지는 마이페이지의 되돌리기로 살릴 수 있어요.`,()=>{st=blank()});
+$('reset').onclick=()=>askFirst('정말 전부 지울까요?','전부 지우기',`넣어 둔 과목 ${st.items.length}개와 성적, 휴학 표시, 졸업시험 표시가 모두 지워져요.${uid?' 계정에 저장된 계획도 함께 지워져요.':''} 창을 닫거나 새로고침하기 전까지는 마이페이지의 되돌리기로 살릴 수 있어요.`,()=>{st=blank()});
 $('r-x').onclick=closeReset;
 $('rov').addEventListener('click',e=>{if(e.target===$('rov')&&!$('r-ok').disabled)closeReset()});
 $('r-ok').onclick=()=>{const run=resetRun;closeReset();if(run){commit(run);jumpFirst();tell('계획을 바꿨어요.')}};
 
 /* 내려받기·불러오기 */
-const planFile=makePlanFile({TERMS,GR,full,reqByName},KN);
+const planFile=makePlanFile({PASS,TERMS,GR,full,reqByName},KN);
 $('down').onclick=()=>{
  const d=new Date(),day=[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-');
- const a=document.createElement('a'),url=URL.createObjectURL(new Blob([planFile.toCsv(st.items,st.leave)],{type:'text/csv;charset=utf-8'}));
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([planFile.toCsv(st.items,st.leave,st.pass)],{type:'text/csv;charset=utf-8'}));
  a.href=url;a.download=`졸업계획-${day}.csv`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
  $('f-msg').textContent='계획을 파일로 내려받았어요. 성적이 그대로 보이는 파일이니 보관에 주의하세요.';
 };
@@ -292,7 +305,7 @@ $('upf').onchange=async()=>{
  const f=$('upf').files[0];$('upf').value='';if(!f)return;
  let got=null;
  if(f.size<=200000)try{got=planFile.fromCsv(planFile.decode(await f.arrayBuffer()))}catch(e){}
- if(!got||!got.items.length&&!got.leave.length){$('f-msg').textContent='불러오지 못했어요. 이 사이트에서 내려받은 CSV 파일인지 확인해 주세요.';return}
+ if(!got||!got.items.length&&!got.leave.length&&!got.pass.length){$('f-msg').textContent='불러오지 못했어요. 이 사이트에서 내려받은 CSV 파일인지 확인해 주세요.';return}
  $('f-msg').textContent='';
  askFirst('이 파일로 바꿀까요?','불러오기',`파일에서 과목 ${got.items.length}개를 찾았어요.${got.bad?` 읽지 못한 ${got.bad}줄은 빠져요.`:''} 지금 넣어 둔 과목 ${st.items.length}개는 파일 내용으로 바뀌어요. 창을 닫거나 새로고침하기 전까지는 마이페이지의 되돌리기로 살릴 수 있어요.`,()=>{st=clean(got)});
 };
@@ -347,7 +360,7 @@ async function openUser(id){
   if(cloud.encrypted)status('계정에서 불러왔어요');
   else{save();await push()} // 암호화를 넣기 전에 저장한 계획은 바로 암호화해서 다시 저장
  }
- else if(guest.items.length||guest.leave.length){st=guest;save();if(await push()){dropLocal(GUEST);dropLocal('gradcheck-v1')}}
+ else if(guest.items.length||guest.leave.length||guest.pass.length){st=guest;save();if(await push()){dropLocal(GUEST);dropLocal('gradcheck-v1')}}
  else{st=clean(null);status('바꾸면 계정에 자동으로 저장돼요')}
  render();jumpFirst();showAccount();
 }

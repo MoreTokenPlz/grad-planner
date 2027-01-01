@@ -13,7 +13,9 @@ function makeCalc(OFFER) {
     { id: y + "-2", n: y + "-2", s: 0 }, { id: y + "-W", n: y + " 겨울", s: 1 },
   ]);
   const GR = { "A+": 4.5, A0: 4, "B+": 3.5, B0: 3, "C+": 2.5, C0: 2, "D+": 1.5, D0: 1, F: 0, P: null };
-  const NEED = { basic: 14, required: 24, major: 45, total: 66 };
+  const NEED = { basic: 14, required: 24, major: 45, total: 66, gpa: 2 };
+  /* 학점으로 셀 수 없어 이용자가 직접 켜는 요건. 2026학년도 경영학부 학사 안내자료 43쪽 */
+  const PASS = [{ id: "exam", n: "졸업시험" }];
 
   const norm = (s) => String(s || "").toLowerCase().replace(/\(캡스톤디자인\)/g, "")
     .replace(/[ⅰⅠ]/g, "1").replace(/[ⅱⅡ]/g, "2").replace(/\bii\b/g, "2").replace(/[\s()·:]/g, "");
@@ -57,14 +59,17 @@ function makeCalc(OFFER) {
     return "";
   }
 
-  /** 평점. 성적이 없는 과목과 P는 뺀다. 계산할 과목이 없으면 null */
+  const cleanPass = (pass) => PASS.map((p) => p.id).filter((id) => Array.isArray(pass) && pass.includes(id));
+
+  /** 평점. 성적이 없는 과목과 P는 뺀다. 계산할 과목이 없으면 null.
+      포털과 같이 소수 셋째 자리에서 버린다. 소수 오차로 0.01이 깎이지 않게 나누기 전에 100을 곱한다 */
   function gpa(list) {
     let points = 0, credits = 0;
     for (const i of list) {
       const v = GR[i.g];
       if (i.g && v !== null) { points += v * i.c; credits += i.c; }
     }
-    return credits ? points / credits : null;
+    return credits ? Math.floor(points * 100 / credits) / 100 : null;
   }
 
   /** 재수강 성적 비교용 순서. P는 평점이 없지만 이수한 것이므로 F보다 높게 본다 */
@@ -123,5 +128,13 @@ function makeCalc(OFFER) {
     };
   }
 
-  return { REQ, TERMS, GR, norm, offInfo, reqInfo, reqByName, full, only, senior, yearLabel, cleanLeave, conflict, gpa, judge, overLimit, requirements };
+  /** 아직 갖추지 못한 졸업요건의 이름. 계획은 빼고 성적이 나온 것만 본다. 모두 갖추면 빈 목록 */
+  function missing(result, pass = []) {
+    const q = requirements(result), g = gpa(result.graded);
+    return [["전공기초", q.basic.state === "done"], ["전공필수", q.required.state === "done"], ["전공", q.major.state === "done"],
+      ["총학점", q.total.state === "done"], ["평점 2.0 이상", g !== null && g >= NEED.gpa], ...PASS.map((p) => [p.n, pass.includes(p.id)])]
+      .filter((x) => !x[1]).map((x) => x[0]);
+  }
+
+  return { PASS, cleanPass, missing, REQ, TERMS, GR, norm, offInfo, reqInfo, reqByName, full, only, senior, yearLabel, cleanLeave, conflict, gpa, judge, overLimit, requirements };
 }

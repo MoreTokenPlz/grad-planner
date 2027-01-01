@@ -39,6 +39,30 @@ const TESTS = {
     const x = run(req("r1", "26-2", "A0"), custom("교양1", 2, "k4", "26-2", "F"), custom("교양2", 3, "k4", "26-2", "P"));
     eq([x.gpa, x.q.total.done], [12 / 5, 6]);
   },
+  "평점은 소수 셋째 자리에서 버린다": () => {
+    const g = (...xs) => C.gpa(xs.map(([c, g]) => custom("과목", c, "k4", "26-2", g)));
+    eq([g([3, "A+"], [3, "A0"], [3, "A0"]), g([3, "B+"], [3, "B0"], [3, "B+"]), g([3, "C0"], [3, "C0"], [1, "D+"])], [4.16, 3.33, 1.92]);
+    // 정확히 나누어떨어지는 값은 소수 오차로 깎이지 않아야 한다
+    for (let c = 1; c <= 100; c++) for (let h = 0; h <= 9 * c; h++) if (h * 50 % c === 0) {
+      const a = Math.floor(h / c), rest = h - a * c, list = [{ c: c - rest, g: a }, { c: rest, g: a + 1 }].filter((i) => i.c);
+      const name = (v) => Object.keys(C.GR).find((k) => C.GR[k] !== null && C.GR[k] * 2 === v);
+      if (list.every((i) => name(i.g))) eq(Math.round(C.gpa(list.map((i) => ({ c: i.c, g: name(i.g) }))) * 100), h * 50 / c);
+    }
+  },
+  "학점, 평점, 졸업시험을 모두 갖춰야 졸업요건 충족이다": () => {
+    const all = (g, last = g) => [...ALL.map((id) => req(id, "26-2", g)), ...[1, 2, 3, 4, 5, 6, 7].map((n) => custom("전공" + n, 3, "k3", "27-2", g)), custom("교양", 7, "k4", "28-1", last)];
+    const M = (items, ...pass) => C.missing(C.judge(items), pass);
+    eq([M(all("B0"), "exam"), M(all("B0"))], [[], ["졸업시험"]]);
+    eq([M(all("C0"), "exam"), M(all("D+"), "exam")], [[], ["평점 2.0 이상"]]);
+    eq([M(all("B0", ""), "exam"), M(all("B0", "F"), "exam")], [["총학점"], ["총학점"]]);
+    eq(M([]), ["전공기초", "전공필수", "전공", "총학점", "평점 2.0 이상", "졸업시험"]);
+  },
+  "졸업시험 표시도 파일로 내려받고 불러온다": () => {
+    const back = F.fromCsv(F.toCsv([req("r1", "26-2", "A0")], [], ["exam"]));
+    eq([back.pass, back.items.length, back.bad], [["exam"], 1, 0]);
+    eq([F.fromCsv(F.toCsv([])).pass, F.fromCsv("학기,과목명,구분,학점,성적\n,졸업시험,졸업요건,,\n,딴것,졸업요건,,통과").bad], [[], 2]);
+    eq([C.cleanPass(["x", "exam"]), C.cleanPass(undefined), C.cleanPass("exam")], [["exam"], [], []]);
+  },
   "성적이 없으면 평점도 없다": () => eq(run(req("r1", "27-1")).gpa, null),
   "같은 과목을 두 번 계획하면 한 번만 센다": () => {
     const x = run(req("r1", "26-2"), custom("재무 관리", 3, "k2", "27-1"));

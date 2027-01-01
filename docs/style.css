@@ -59,7 +59,7 @@ body.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .ghost{position:fixed;pointer-events:none;z-index:50;width:150px;opacity:.9;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:6px;padding:10px;border:1px dashed var(--mut);min-height:70px;margin-top:8px}
 .tray p{grid-column:1/-1;margin:0;color:var(--mut);font-size:14px}
-.hint{font-size:14px;color:var(--mut);margin:8px 0 0}#exam{margin-top:14px}#exam b{color:var(--ink)}
+.hint{font-size:14px;color:var(--mut);margin:8px 0 0}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:60}
 .ov.on{display:flex}
 .dlg{background:var(--card);color:var(--ink);width:min(420px,100%);padding:20px;border-top:4px solid var(--teal);display:grid;gap:12px;max-height:100%;overflow:auto}
@@ -158,6 +158,14 @@ main{padding-inline:10px}.card{padding:18px 14px}
 .bx em{font-style:normal;font-size:24px;line-height:1.1;font-weight:700;color:var(--teal)}.bx em small{font-size:13px;color:var(--mut)}.bx u{display:flex;height:8px;border-radius:5px;overflow:hidden;background:var(--panel)}.bx u i{width:12.5%;background:var(--teal)}.bx u .c2{background:var(--pl)}.bx .no{color:var(--warn);font-weight:700}
 .tips{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px 18px;margin:14px 0 0;font-size:15px;word-break:keep-all}.tips dt{font-weight:700;color:var(--teal)}.tips dd{margin:0}
 @media(max-width:640px){.how .st{grid-template-columns:minmax(0,1fr)}.tips{grid-template-columns:minmax(0,1fr);gap:2px}.tips dd{margin-bottom:10px}}
+/* 졸업시험 스위치와 최종 결과 */
+.final{display:grid;grid-template-columns:190px minmax(0,1fr);gap:10px 28px;margin-top:16px;padding-top:14px;border-top:1px solid var(--rule)}.passes{display:grid;align-content:center}
+.pass{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}.pass b,.pass small{display:block;line-height:1.3}.pass b{font-size:15px}.pass small{font-size:12px;color:var(--mut)}
+.pass button{flex:none;width:52px;height:32px;min-height:0;padding:2px;border:0;border-radius:99px;background:light-dark(#d5d9e0,#465266);transition:background .25s}.pass button i{display:block;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.3);transition:transform .25s cubic-bezier(.3,1.4,.6,1)}
+.pass [aria-checked=true]{background:#34c759}.pass [aria-checked=true] i{transform:translateX(20px)}
+.light{--c:light-dark(#c62828,#ff8a80);--l:#ef4444;display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:12px;border:1.5px solid var(--c);background:color-mix(in srgb,var(--l) 8%,var(--card))}.light.green{--c:light-dark(#15803d,#6ee7a0);--l:#22c55e}
+.light i{flex:none;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff9,transparent 45%),var(--l);box-shadow:0 0 12px var(--l)}.light b{display:block;font-size:18px;line-height:1.3;color:var(--c)}.light p{margin:2px 0 0;font-size:13px;line-height:1.45;word-break:keep-all}
+@media(max-width:640px){.final{grid-template-columns:minmax(0,1fr)}}
 /* 성적표 PDF */
 #pdf{width:100%;margin-top:12px;background:light-dark(#dbe5f6,#24345a);border-color:transparent;color:var(--teal);font-weight:700}
 .steps{margin:0;padding-left:22px;font-size:15px;line-height:1.8}#d-msg{margin:0;font-size:14px;color:var(--warn)}#d-msg:empty{display:none}#r-msg{white-space:pre-line}

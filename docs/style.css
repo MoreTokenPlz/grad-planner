@@ -134,8 +134,8 @@ main{padding-inline:10px}.card{padding:18px 14px}
 #f-msg:empty{margin:0}
 /* 연도 바로가기와 휴학 */
 .years{display:flex;gap:6px;margin:0 0 8px}.years button{flex:1;max-width:110px;min-height:40px;padding:4px;font-size:14px;font-weight:700;color:var(--teal);background:light-dark(#dbe5f6,#24345a);border-color:transparent}
-.ch{min-height:86px}.ch .lv{display:inline-flex;vertical-align:middle;margin-left:8px;align-items:center;justify-content:center;gap:5px;min-height:36px;margin-top:4px;padding:2px 10px;font-size:13px;color:var(--mut);background:var(--card)}
+.ch .yr{display:block;font-style:normal;font-size:13px;font-weight:700;color:var(--teal);white-space:nowrap}.ch{min-height:106px}.ch .lv{display:inline-flex;vertical-align:middle;margin-left:8px;align-items:center;justify-content:center;gap:5px;min-height:36px;margin-top:4px;padding:2px 10px;font-size:13px;color:var(--mut);background:var(--card)}
 .lv::before{content:"";width:13px;height:13px;border:1.5px solid currentColor;border-radius:3px;font:700 11px/11px sans-serif;text-align:center}.ch .lv[aria-pressed=true]{background:#4b5563;border-color:#4b5563;color:#fff}.lv[aria-pressed=true]::before{content:"✓"}
 .col.off .zone{background:repeating-linear-gradient(135deg,transparent 0 9px,light-dark(#dfe4ec,#263041) 9px 11px)}.col.off .add{display:none}
-@media(pointer:coarse){.years button,.ch .lv{min-height:44px}.ch{min-height:94px}}
-@media(max-width:640px){.ch{min-height:110px}.ch .lv{width:100%;margin-left:0;padding:2px 4px}}
+@media(pointer:coarse){.years button,.ch .lv{min-height:44px}.ch{min-height:114px}}
+@media(max-width:640px){.ch{min-height:128px}.ch .yr{font-size:12px;letter-spacing:-.3px}.ch .lv{width:100%;margin-left:0;padding:2px 4px}}

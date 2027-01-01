@@ -1,6 +1,6 @@
 {
 /* 과목 데이터 OFFER 는 offer.js, 요건·학점 계산은 calc.js 에 있다 */
-const {REQ,TERMS,GR,norm,offInfo,reqInfo,reqByName,full,only,senior,cleanLeave,conflict,gpa,judge,overLimit,requirements}=makeCalc(OFFER);
+const {REQ,TERMS,GR,norm,offInfo,reqInfo,reqByName,full,only,senior,yearLabel,cleanLeave,conflict,gpa,judge,overLimit,requirements}=makeCalc(OFFER);
 const yrs=a=>a.length<3?' · '+a.map(y=>"'"+y).join('·')+'년만 개설':'';
 function offDesc(o){
  if(!o)return '';
@@ -45,9 +45,9 @@ function render(){
  meters(res);
  $('cols').innerHTML=TERMS.map(t=>{
   const list=st.items.filter(i=>i.t===t.id).map(full);
-  const cr=list.reduce((a,i)=>a+i.c,0),g=gpa(list),off=st.leave.includes(t.id),over=off?'':overLimit(t.id,list);
+  const cr=list.reduce((a,i)=>a+i.c,0),g=gpa(list),off=st.leave.includes(t.id),yr=yearLabel(t.id,st.items,st.leave),over=off?'':overLimit(t.id,list);
   const lv=t.s||list.some(i=>i.g)?'':`<button type="button" class="lv" data-leave="${t.id}" aria-pressed="${off}" aria-label="${t.n} 휴학">휴학</button>`; // 성적이 있으면 다닌 학기
-  return `<div class="col${t.s?' s':''}${off?' off':''}" data-col="${t.id}"><div class="ch"><b>${t.n}</b><span>${cr}학점${g!==null?sub('평점 '+g.toFixed(2)):''}</span>${lv}</div><div class="zone" data-term="${t.id}">${over?`<p class="over-lim">${over}</p>`:''}${list.map(draw).join('')}<button type="button" class="add" data-add="${t.id}" aria-label="${t.n}에 과목 추가">+ <span class="wide">과목 </span>추가</button></div></div>`;
+  return `<div class="col${t.s?' s':''}${off?' off':''}" data-col="${t.id}"><div class="ch"><b>${t.n}</b>${yr?`<em class="yr">${yr}</em>`:''}<span>${cr}학점${g!==null?sub('평점 '+g.toFixed(2)):''}</span>${lv}</div><div class="zone" data-term="${t.id}">${over?`<p class="over-lim">${over}</p>`:''}${list.map(draw).join('')}<button type="button" class="add" data-add="${t.id}" aria-label="${t.n}에 과목 추가">+ <span class="wide">과목 </span>추가</button></div></div>`;
  }).join('');
  const tray=REQ.filter(r=>!find(r.id)||!find(r.id).t).map(r=>find(r.id)||{id:r.id,t:'',g:''}).concat(st.items.filter(i=>!reqInfo(i.id)&&!i.t));
  $('tray').innerHTML=(tray.length?tray.map(draw).join(''):'<p>모든 과목이 학기에 들어갔어요.</p>')+'<button type="button" class="add" data-add="">+ 과목 추가</button>';

@@ -27,14 +27,26 @@ function makeCalc(OFFER) {
   /** 1학기에만 열리면 1, 2학기에만 열리면 2, 아니면 0 */
   const only = (o) => (o ? (o[3].length && !o[4].length ? 1 : !o[3].length && o[4].length ? 2 : 0) : 0);
   const senior = (o) => !!o && o[5] === "4학년만 수강 가능";
-  /** 4학년이 시작되는 학기의 순서. 편입한 학기부터 다닌 정규학기를 세어 세 번째 학기다.
-      25년 칸에 과목이 있으면 25-1, 없으면 26-1에 편입한 것으로 본다. 휴학(leave)한 학기는 세지 않고,
-      편입한 학기가 비어 있으면 표시하지 않았어도 휴학으로 본다 */
-  function seniorFrom(items, leave) {
+  /** 편입한 학기와 실제로 다닌 정규학기들. 25년 칸에 과목이 있으면 25-1, 없으면 26-1에 편입한 것으로 본다.
+      휴학(leave)한 학기는 빼고, 다른 학기에는 과목이 있는데 편입한 학기가 비어 있으면 표시하지 않았어도 휴학으로 본다 */
+  function attendance(items, leave) {
     const first = items.some((i) => /^25-/.test(i.t)) ? "25-1" : "26-1";
-    const attended = TERMS.filter((t) => !t.s && at(t.id) >= at(first) && !leave.includes(t.id)
-      && (t.id !== first || items.some((i) => i.t === first)));
-    return attended[2] ? at(attended[2].id) : TERMS.length;
+    const skipped = !leave.includes(first) && items.some((i) => i.t) && !items.some((i) => i.t === first);
+    const terms = TERMS.filter((t) => !t.s && at(t.id) >= at(first) && !leave.includes(t.id) && !(skipped && t.id === first)).map((t) => t.id);
+    return { first, skipped, terms };
+  }
+  /** 4학년이 시작되는 학기의 순서: 다닌 정규학기 중 세 번째 */
+  function seniorFrom(items, leave) {
+    const third = attendance(items, leave).terms[2];
+    return third ? at(third) : TERMS.length;
+  }
+  /** 정규학기 칸에 적을 학년. 3학년 1학기로 편입해 네 학기를 다니고, 그 뒤에도 과목이 있으면 추가 학기다 */
+  function yearLabel(term, items, leave = []) {
+    const a = attendance(items, leave), n = a.terms.indexOf(term);
+    if (leave.includes(term)) return "";
+    if (a.skipped && term === a.first) return "휴학으로 계산";
+    if (n < 0) return "";
+    return n < 4 ? `${3 + (n >> 1)}학년 ${1 + (n % 2)}학기` : items.some((i) => i.t === term) ? "추가 학기" : "";
   }
   /** 휴학으로 쓸 수 있는 학기만 남긴다. 계절학기는 빼고, 성적이 있으면 다닌 학기이므로 뺀다 */
   const cleanLeave = (leave, items) => TERMS.filter((t) => !t.s && leave.includes(t.id)
@@ -115,5 +127,5 @@ function makeCalc(OFFER) {
     };
   }
 
-  return { REQ, TERMS, GR, norm, offInfo, reqInfo, reqByName, full, only, senior, cleanLeave, conflict, gpa, judge, overLimit, requirements };
+  return { REQ, TERMS, GR, norm, offInfo, reqInfo, reqByName, full, only, senior, yearLabel, cleanLeave, conflict, gpa, judge, overLimit, requirements };
 }

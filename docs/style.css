@@ -82,7 +82,8 @@ body.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .sw.k1{background:var(--k1)}.sw.k2{background:var(--k2)}.sw.k3{background:var(--k3)}
 .oi .on{font-weight:500}.oi .om{font-size:13px;color:var(--mut)}
 .oi .om b{color:var(--warn);font-weight:500}
-details{margin-top:20px}summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;align-items:center}
+details{margin-top:24px}summary{cursor:pointer;list-style:none;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:18px;font-weight:700;color:var(--teal);border-bottom:1px solid var(--teal)}summary::-webkit-details-marker{display:none}
+summary .more{font-size:14px;font-weight:400;color:var(--mut);white-space:nowrap}summary .more::after{content:"눌러서 보기 ▾";margin-left:10px;padding:5px 10px;border-radius:8px;background:light-dark(#dbe5f6,#24345a);color:var(--teal);font-weight:700}details[open] summary .more::after{content:"접기 ▴"}
 .both{columns:3 220px;font-size:14px;margin:8px 0 0;padding:0;list-style:none}.both li{padding:3px 0;break-inside:avoid}
 #f-info{margin:0;font-size:14px;color:var(--teal);min-height:1.2em}#f-info.no{color:var(--warn)}
 .foot{font-size:14px;color:var(--mut);padding:0 6px}
@@ -95,7 +96,7 @@ details{margin-top:20px}summary{cursor:pointer;font-weight:500;min-height:44px;d
 .dlg .note{margin:0;font-size:14px;color:var(--ink);background:var(--panel);border-radius:8px;padding:10px 12px}
 #l-err{margin:0;font-size:14px;color:var(--warn);min-height:1.4em}
 .dlg .link{border:0;background:transparent;color:var(--teal);padding:8px 0;margin-right:auto}
-.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.acts [hidden]{display:none}#f-msg{min-height:1.5em;margin:12px 0 0;font-size:14px;color:var(--mut)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.acts [hidden]{display:none}#f-msg{margin:12px 0 0;font-size:14px;color:var(--mut)}
 .dlg .agree:not([hidden]){display:grid;gap:0}.dlg .agree label{display:flex;gap:10px;align-items:flex-start;color:var(--ink)}.dlg .agree input{width:20px;height:20px;min-height:0;flex:none;margin:0;padding:0}.dlg .agree .link{justify-self:start}
 #w-err{margin:0;font-size:14px;color:var(--warn);min-height:1.4em}
 .privacy{width:min(560px,100%)}.privacy p,.privacy dl{margin:0;font-size:15px}.privacy dt{font-weight:700;margin-top:10px}.privacy dd{margin:2px 0 0}.privacy a{color:var(--teal)}
@@ -125,3 +126,9 @@ main{padding-inline:10px}.card{padding:18px 14px}
 .tray{grid-template-columns:repeat(auto-fill,minmax(88px,1fr));padding:8px}
 }
 @media(max-width:385px){.tile{font-size:12px;letter-spacing:-.4px;padding-inline:4px}}
+/* 이용안내 버튼: 보관(파랑), 안내(연한 파랑), 지우기(빨강) */
+#tab-help h3{margin:18px 0 0;font-size:16px}#tab-help h3+.hint{margin-top:4px}#tab-help .acts{margin-top:12px}#tab-help .acts button{font-weight:700}
+.acts .b-main{background:var(--navy);border-color:var(--navy);color:#fff}.acts .b-sub{border:1.5px solid var(--teal);color:var(--teal)}.acts .b-info{background:light-dark(#dbe5f6,#24345a);border-color:transparent;color:var(--teal)}
+.danger{margin-top:20px;border-top:1px solid var(--rule)}.acts .b-del{border:1.5px solid var(--warn);color:var(--warn)}.acts .b-out{background:#c62828;border-color:#c62828;color:#fff}
+@media(max-width:640px){#both-n{display:none}summary .more::after{margin-left:0}}@media(max-width:385px){summary{font-size:16px}}
+#f-msg:empty{margin:0}

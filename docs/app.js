@@ -57,7 +57,9 @@ function offerList(){
  const item=o=>`<button type="button" class="oi" data-offer="${esc(o[0])}"><i class="sw ${o[1]}"></i><span class="on">${esc(o[0])}</span><span class="om">${KN[o[1]]} · ${o[2]}학점${yrs(only(o)===2?o[4]:o[3])}${o[5]?' · <b>'+esc(o[5])+'</b>':''}</span></button>`;
  const col=(s,lbl)=>{const l=sort(OFFER.filter(o=>only(o)===s));return `<div><h3>${lbl}<span>${l.length}과목</span></h3>${l.map(item).join('')}</div>`};
  $('ogrid').innerHTML=col(1,'1학기에만 열림')+col(2,'2학기에만 열림');
- $('both').innerHTML=sort(OFFER.filter(o=>!only(o))).map(o=>`<li><i class="sw ${o[1]}" style="display:inline-block;width:10px;height:10px;margin-right:6px"></i>${esc(o[0])}${o[5]?' · '+esc(o[5]):''}</li>`).join('');
+ const both=sort(OFFER.filter(o=>!only(o)));
+ $('both-n').textContent=both.length+'과목';
+ $('both').innerHTML=both.map(o=>`<li><i class="sw ${o[1]}" style="display:inline-block;width:10px;height:10px;margin-right:6px"></i>${esc(o[0])}${o[5]?' · '+esc(o[5]):''}</li>`).join('');
  $('dl').innerHTML=OFFER.filter(o=>o[1]==='k3').map(o=>`<option value="${esc(o[0])}">`).join('');
 }
 function commit(fn){
@@ -254,7 +256,7 @@ function askFirst(title,ok,msg,run){
  $('r-ok').disabled=true;clearTimeout(resetTimer);resetTimer=setTimeout(()=>{$('r-ok').disabled=false},1000);
  $('rov').classList.add('on');$('r-x').focus();
 }
-$('reset').onclick=()=>askFirst('정말 전부 지울까요?','전부 지우기',`넣어 둔 과목 ${st.items.length}개와 성적이 모두 지워져요.${uid?' 계정에 저장된 계획도 함께 지워져요.':''} 창을 닫거나 새로고침하기 전까지는 내 계획의 되돌리기로 살릴 수 있어요.`,()=>{st={v:2,items:[]}});
+$('reset').onclick=()=>askFirst('정말 전부 지울까요?','전부 지우기',`넣어 둔 과목 ${st.items.length}개와 성적이 모두 지워져요.${uid?' 계정에 저장된 계획도 함께 지워져요.':''} 창을 닫거나 새로고침하기 전까지는 마이페이지의 되돌리기로 살릴 수 있어요.`,()=>{st={v:2,items:[]}});
 $('r-x').onclick=closeReset;
 $('rov').addEventListener('click',e=>{if(e.target===$('rov')&&!$('r-ok').disabled)closeReset()});
 $('r-ok').onclick=()=>{const run=resetRun;closeReset();if(run){commit(run);tell('계획을 바꿨어요.')}};
@@ -274,7 +276,7 @@ $('upf').onchange=async()=>{
  if(f.size<=200000)try{got=planFile.fromCsv(planFile.decode(await f.arrayBuffer()))}catch(e){}
  if(!got||!got.items.length){$('f-msg').textContent='불러오지 못했어요. 이 사이트에서 내려받은 CSV 파일인지 확인해 주세요.';return}
  $('f-msg').textContent='';
- askFirst('이 파일로 바꿀까요?','불러오기',`파일에서 과목 ${got.items.length}개를 찾았어요.${got.bad?` 읽지 못한 ${got.bad}줄은 빠져요.`:''} 지금 넣어 둔 과목 ${st.items.length}개는 파일 내용으로 바뀌어요. 창을 닫거나 새로고침하기 전까지는 내 계획의 되돌리기로 살릴 수 있어요.`,()=>{st=clean({items:got.items})});
+ askFirst('이 파일로 바꿀까요?','불러오기',`파일에서 과목 ${got.items.length}개를 찾았어요.${got.bad?` 읽지 못한 ${got.bad}줄은 빠져요.`:''} 지금 넣어 둔 과목 ${st.items.length}개는 파일 내용으로 바뀌어요. 창을 닫거나 새로고침하기 전까지는 마이페이지의 되돌리기로 살릴 수 있어요.`,()=>{st=clean({items:got.items})});
 };
 
 /* 읽기만 하는 창: 개인정보 안내, 학점·재수강 규정. 닫으면 열었던 버튼으로 돌아간다 */

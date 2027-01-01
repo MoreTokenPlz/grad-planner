@@ -7,7 +7,7 @@
 <meta name="description" content="학기·계절학기 칸에 과목을 끌어다 놓고 성적을 적으면 편입생 졸업요건과 평점을 계산해 주는 수강 계획 도구">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20270101u">
+<link rel="stylesheet" href="style.css?v=20270101v">
 </head>
 <body>
 <div class="top"><div class="in"><span>만든이: 김진형</span><div class="acct"><span id="status" role="status">불러오는 중…</span><button id="login" type="button" hidden>로그인</button><button id="logout" type="button" hidden>로그아웃</button></div></div></div>
@@ -21,7 +21,7 @@
 <div class="panel" id="tab-plan">
 <div class="row1">
  <section class="card prof"><h2>내 졸업 현황</h2><div class="stat" id="stat"></div><button id="pdf" type="button">성적표 PDF로 한 번에 넣기</button></section>
- <section class="card"><h2>요건별 이수 현황</h2><div class="meters" id="meters"></div></section>
+ <section class="card"><h2>요건별 이수 현황</h2><div class="meters" id="meters"></div><p class="hint" id="exam">학점 외에 <b>졸업시험</b>도 통과해야 해요.</p></section>
 </div>
 
 <section class="card">
@@ -97,7 +97,9 @@
   <dt>빨간 테두리</dt><dd>그 학기에 들을 수 없거나 중복된 과목이에요. 학점에서도 빠져요.</dd>
   <dt>학년 표시</dt><dd>과목을 넣은 <b>가장 이른 학기</b>를 3학년 1학기로 계산해요. 계절학기가 가장 이르면 그다음 학기부터예요.</dd>
   <dt>휴학한 학기</dt><dd>학기 이름 아래 휴학을 누르면, 몇 학년 몇 학기인지 다시 계산해요.</dd>
+  <dt>휴학 한도</dt><dd>편입생은 특별휴학을 빼고 모두 <b>3학기까지</b> 휴학할 수 있어요.</dd>
   <dt>다른 학기 보기</dt><dd>표를 옆으로 밀거나, 표 위의 연도 버튼을 누르세요.</dd>
+  <dt>졸업시험</dt><dd>4학년 때 학기마다 2번, 모두 4번 볼 수 있고 <b>한 번만 통과</b>하면 돼요. 일정은 경영학부 공지를 확인하세요.</dd>
   <dt>과목정보</dt><dd>1학기나 2학기에만 열리는 과목을 모아 둔 메뉴예요.</dd>
   <dt>로그인</dt><dd>휴대폰과 PC에서 이어 볼 수 있어요.</dd>
  </dl>
@@ -269,12 +271,12 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha256-TsO36HseQcOxHmL/OloGa7jzXMGKnwbql+A+1YlSt4I=" crossorigin="anonymous"></script>
-<script src="config.js?v=20270101u"></script>
-<script src="account.js?v=20270101u"></script>
-<script src="offer.js?v=20270101u"></script>
-<script src="calc.js?v=20270101u"></script>
-<script src="planfile.js?v=20270101u"></script>
-<script src="gradepdf.js?v=20270101u"></script>
-<script src="app.js?v=20270101u"></script>
+<script src="config.js?v=20270101v"></script>
+<script src="account.js?v=20270101v"></script>
+<script src="offer.js?v=20270101v"></script>
+<script src="calc.js?v=20270101v"></script>
+<script src="planfile.js?v=20270101v"></script>
+<script src="gradepdf.js?v=20270101v"></script>
+<script src="app.js?v=20270101v"></script>
 </body>
 </html>

@@ -7,11 +7,11 @@
 <meta name="description" content="학기·계절학기 칸에 과목을 끌어다 놓고 성적을 적으면 편입생 졸업요건과 평점을 계산해 주는 수강 계획 도구">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20270101p">
+<link rel="stylesheet" href="style.css?v=20270101r">
 </head>
 <body>
 <div class="top"><div class="in"><span>만든이: 김진형</span><div class="acct"><span id="status" role="status">불러오는 중…</span><button id="login" type="button" hidden>로그인</button><button id="logout" type="button" hidden>로그아웃</button></div></div></div>
-<nav class="tabs" id="tabs" aria-label="메뉴"><div class="in"><a href="#plan" aria-current="page">마이페이지</a><a href="#terms">과목정보</a><a href="#help">이용안내</a></div></nav>
+<nav class="tabs" id="tabs" aria-label="메뉴"><div class="in"><a href="#plan" aria-current="page">마이페이지</a><a href="#terms">과목정보</a><a href="#howto">사용설명</a><a href="#help">이용안내</a></div></nav>
 <header class="hd"><div class="in">
  <img class="ic" src="character.png" alt="" width="96" height="96">
  <div class="ti"><h1>중앙대학교 우선선발 편입생 졸업요건 도우미</h1>
@@ -26,14 +26,7 @@
 
 <section class="card">
 <div class="head">
- <div><h2>학기별 수강표</h2>
-  <ul class="hint lines">
-   <li>블록을 학기 칸으로 끌어다 놓으세요.</li>
-   <li>휴대폰에서는 길게 누른 뒤 끌어 주세요.</li>
-   <li>한 번 누르면 학기와 성적을 고르거나 삭제할 수 있어요.</li>
-   <li>두 번 빠르게 누르면 보관함으로 빠져요.</li>
-   <li>휴학한 학기는 학기 이름 아래 <b>휴학</b>을 눌러 표시하세요.</li>
-  </ul></div>
+ <div><h2>학기별 수강표</h2></div>
  <div class="tools"><button id="guide" type="button">학점·재수강 규정</button><button id="undo" type="button" disabled>되돌리기</button></div>
 </div>
 <div class="legend"><span class="l1">전공기초</span><span class="l2">전공필수</span><span class="l3">전공선택</span><span class="l4">교양·기타</span></div>
@@ -73,7 +66,40 @@
 
 </div>
 
-<div class="panel" id="tab-help" hidden>
+<div class="panel" id="tab-howto" hidden>
+<section class="card how">
+ <h2>이렇게 쓰세요</h2>
+ <div class="st">
+  <div><h3><i>1</i>학기 칸에 끌어다 놓기</h3>
+   <p>아래쪽 <b>보관함</b>에서 과목을 끌어 학기 칸에 놓아요.</p>
+   <p>휴대폰에서는 <b>길게 누른 뒤</b> 끌어요.</p>
+   <p>목록에 없는 과목은 <b>+ 추가</b>로 넣어요.</p></div>
+  <div class="pic p1" aria-hidden="true"><div class="bx d"><strong>보관함</strong><span class="k gh">재무관리</span><span class="k gh">마케팅</span></div><span class="ar">→</span><div class="bx"><strong>26-2</strong><span class="k">재무관리<small>3학점</small></span></div><div class="bx"><strong>27-1</strong><span class="k">마케팅<small>3학점</small></span></div></div>
+ </div>
+ <div class="st">
+  <div><h3><i>2</i>과목을 눌러 성적 적기</h3>
+   <p>과목을 <b>한 번 누르고</b> 성적을 골라 저장해요.</p>
+   <p>성적을 적으면 <span class="tg dn">완료</span>, 비워 두면 <span class="tg pn">계획</span>이에요.</p></div>
+  <div class="pic p2" aria-hidden="true"><span class="sel">A0</span><span class="ar">→</span><span class="k">재무관리<small>3학점<span>A0</span></small></span><span class="tg dn">완료</span><span class="sel no">비움</span><span class="ar">→</span><span class="k">마케팅<small>3학점</small></span><span class="tg pn">계획</span></div>
+ </div>
+ <div class="st">
+  <div><h3><i>3</i>부족한 학점 확인하기</h3>
+   <p>위쪽 <b>요건별 이수 현황</b>이 바로 바뀌어요.</p>
+   <p>완료는 진하게, 계획은 연하게 쌓여요.</p></div>
+  <div class="pic p3" aria-hidden="true"><div class="bx">전공필수<em>0<small> / 24</small></em><u></u><span class="no">24학점 부족</span></div><span class="ar">→</span><div class="bx">전공필수<em>6<small> / 24</small></em><u><i></i><i class="c2"></i></u><span><span class="tg dn">완료 3</span> <span class="tg pn">계획 3</span></span><span class="no">18학점 부족</span></div></div>
+ </div>
+</section>
+<section class="card">
+ <h2>알아두면 좋아요</h2>
+ <dl class="tips">
+  <dt>과목 빼기</dt><dd>과목을 두 번 빠르게 누르면 보관함으로 돌아가요.</dd>
+  <dt>빨간 테두리</dt><dd>그 학기에 들을 수 없거나 중복된 과목이에요. 학점에서도 빠져요.</dd>
+  <dt>휴학한 학기</dt><dd>학기 이름 아래 휴학을 누르면, 몇 학년 몇 학기인지 다시 계산해요.</dd>
+  <dt>다른 학기 보기</dt><dd>표를 옆으로 밀거나, 표 위의 연도 버튼을 누르세요.</dd>
+  <dt>과목정보</dt><dd>1학기나 2학기에만 열리는 과목을 모아 둔 메뉴예요.</dd>
+  <dt>로그인</dt><dd>휴대폰과 PC에서 이어 볼 수 있어요.</dd>
+ </dl>
+</section>
 <section class="card">
  <h2>학점 계산</h2>
  <ul class="hint lines">
@@ -84,6 +110,9 @@
   <li>재수강해서 성적이 둘이면 높은 성적을 써요.</li>
  </ul>
 </section>
+</div>
+
+<div class="panel" id="tab-help" hidden>
 <section class="card">
  <h2>저장과 개인정보</h2>
  <ul class="hint lines">
@@ -227,11 +256,11 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha256-TsO36HseQcOxHmL/OloGa7jzXMGKnwbql+A+1YlSt4I=" crossorigin="anonymous"></script>
-<script src="config.js?v=20270101p"></script>
-<script src="account.js?v=20270101p"></script>
-<script src="offer.js?v=20270101p"></script>
-<script src="calc.js?v=20270101p"></script>
-<script src="planfile.js?v=20270101p"></script>
-<script src="app.js?v=20270101p"></script>
+<script src="config.js?v=20270101r"></script>
+<script src="account.js?v=20270101r"></script>
+<script src="offer.js?v=20270101r"></script>
+<script src="calc.js?v=20270101r"></script>
+<script src="planfile.js?v=20270101r"></script>
+<script src="app.js?v=20270101r"></script>
 </body>
 </html>

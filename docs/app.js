@@ -203,8 +203,8 @@ document.addEventListener('click',e=>{
   openEd(null,'',{n:o[0],c:o[2],k:o[1]});return}
 });
 
-/* 위쪽 메뉴. 주소의 #plan, #terms, #help 로 나누어 뒤로 가기와 새로고침이 그대로 통한다 */
-const TABS=['plan','terms','help'];let tab='plan',toastTimer=null;
+/* 위쪽 메뉴. 주소의 #plan, #terms, #howto, #help 로 나누어 뒤로 가기와 새로고침이 그대로 통한다 */
+const TABS=['plan','terms','howto','help'];let tab='plan',toastTimer=null;
 function showTab(){
  const k=location.hash.slice(1);tab=TABS.includes(k)?k:'plan';
  for(const t of TABS)$('tab-'+t).hidden=t!==tab;

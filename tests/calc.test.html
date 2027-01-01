@@ -9,6 +9,7 @@
 <script src="../docs/offer.js"></script>
 <script src="../docs/calc.js"></script>
 <script src="../docs/planfile.js"></script>
+<script src="../docs/gradepdf.js"></script>
 <script>
 const C = makeCalc(OFFER);
 let seq = 0;
@@ -16,6 +17,13 @@ const custom = (n, c, k, t, g = "") => ({ id: "u" + ++seq, n, c, k, t, g });
 const req = (id, t, g = "") => ({ id, t, g });
 const run = (...items) => { const r = C.judge(items); return { ...r, q: C.requirements(r), gpa: C.gpa(r.graded), why: items.map((i) => r.out.get(i.id) || "") }; };
 const F = makePlanFile(C, { k1: "전공기초", k2: "전공필수", k3: "전공선택", k4: "교양·기타" });
+const G = makeGradePdf(C);
+/* 보관성적조회 PDF의 글자 위치를 흉내 낸 쪽. 줄은 [년도, 학기, 이수구분, 교과목-분반, 과목, 학점, 등급, 평점, 비고] */
+const AT = [39, 76, 123, 186, 307, 417, 456, 494, 544];
+const word = (s, mid, y) => ({ s, w: s.length * 5.5, x: mid - s.length * 2.75, y });
+const page = (rows, head = true) => [...(head ? ["년도", "학기", "이수구분", "교과목-분반", "과목", "학점", "등급", "평점", "비고"].map((s, i) => ({ ...word(s, AT[i], 70), ...(i === 3 ? { x: 159, w: 54 } : {}) })) : []),
+  ...rows.flatMap((r, no) => r.map((s, i) => (i === 4 ? { s, x: 220, w: s.length * 8, y: 96 + no * 25 } : word(s, AT[i], 96 + no * 25))).filter((i) => i.s))];
+const line = (y, t, k, n, g, p, c = "3", note = "") => [y, t, k, "12345-01", n, c, g, p, note];
 const ALL = C.REQ.map((r) => r.id);
 
 const TESTS = {
@@ -134,6 +142,41 @@ const TESTS = {
     const back = F.fromCsv(F.toCsv([req("r1", "26-2", "D0"), custom("재무관리", 3, "k2", "27-1", "A0")]));
     eq([back.items.length, new Set(back.items.map((i) => i.id)).size], [2, 2]);
   },
+  "성적표에서 학기, 구분, 과목, 학점, 등급을 읽는다": () => {
+    const x = G.rows([page([line("2026", "여름", "전공필수", "관리회계", "A+", "4.5"), line("2026", "2", "전공", "중급재무회계(Ⅱ)", "B", "3.0")]), page([line("2027", "1학기", "교양", "글쓰기", "P", "", "2"), line("2027", "겨울", "전공기초", "경영학원론", "", "")], false)]);
+    eq(x.rows.map((r) => [r.n, r.c, r.k, r.t, r.g]), [["관리회계", 3, "k2", "26-S", "A+"], [C.offInfo("중급재무회계2")[0], 3, "k3", "26-2", "B0"], ["글쓰기", 2, "k4", "27-1", "P"], ["경영학원론", 3, "k1", "27-W", ""]]);
+    eq(x.bad, []);
+  },
+  "실제 성적표처럼 조각난 글자를 이어 읽는다": () => {
+    const p = page([line("2026", "여름", "전공", "중급재무회계(Ⅱ", "A+", "4.5")]), head = p.find((i) => i.s === "교과목-분반");
+    Object.assign(head, { s: "교과목-", w: 36 });
+    p.push({ s: "분반", x: 193, w: 20, y: 70 }, { s: ")", x: 220 + 8 * 8 - 3, w: 4, y: 96 });
+    eq(G.rows([p]).rows.map((r) => [r.n, r.t, r.g]), [[C.offInfo("중급재무회계2")[0], "26-S", "A+"]]);
+  },
+  "성적표에서 못 읽은 줄은 숨기지 않고 알린다": () => {
+    const x = G.rows([page([line("2019", "1", "교양", "옛 과목", "A0", "4.0"), line("2026", "1", "전공", "평점 다름", "A0", "3.5"), line("2026", "1", "전공", "포기한 과목", "D0", "1.0", "3", "학점포기"), line("2026", "1", "전공", "모르는 등급", "NP", "")])]);
+    eq([x.rows.length, x.bad], [0, ["옛 과목", "평점 다름", "포기한 과목", "모르는 등급"]]);
+    eq([G.rows([[word("다른 문서", 100, 50)]]), G.rows([])], [null, null]);
+  },
+  "두 줄로 나뉜 과목명을 한 과목으로 읽는다": () => {
+    const p = page([line("2026", "1", "전공기초", "Debate in", "A0", "4.0", "2")]);
+    p.find((i) => i.s === "Debate in").y -= 6; p.push({ s: "Business", x: 220, w: 64, y: 102 });
+    eq(G.rows([p]).rows.map((r) => r.n), ["Debate in Business"]);
+  },
+  "성적표를 합쳐도 다른 계획은 그대로다": () => {
+    const plan = [req("r1", "27-1"), custom("세무회계", 3, "k3", "27-2"), req("r5", "26-S")];
+    const got = G.merge(plan, [{ n: "관리회계", c: 3, k: "k2", t: "26-S", g: "A+" }, { n: "재무관리", c: 3, k: "k2", t: "26-2", g: "B0" }, { n: "새 과목", c: 2, k: "k4", t: "26-2", g: "P" }]);
+    eq(got.map((i) => [C.full(i).n, i.t, i.g]), [["재무관리", "26-2", "B0"], ["세무회계", "27-2", ""], ["관리회계", "26-S", "A+"], ["새 과목", "26-2", "P"]]);
+    eq(plan[0].t, "27-1");
+  },
+  "같은 성적표를 다시 넣어도 늘어나지 않는다": () => {
+    const list = [{ n: "재무관리", c: 3, k: "k2", t: "26-2", g: "D0" }, { n: "재무관리", c: 3, k: "k2", t: "27-1", g: "A0" }, { n: "교양", c: 3, k: "k4", t: "26-2", g: "A0" }];
+    const once = G.merge([], list), twice = G.merge(once, list);
+    eq([once.length, once[0].id, new Set(once.map((i) => i.id)).size, twice], [3, "r1", 3, once]);
+    eq(run(...once).q.total.done, 6);
+  },
+  "성적표에 성적이 없으면 적어 둔 성적을 지우지 않는다": () =>
+    eq(G.merge([req("r1", "26-2", "A0")], [{ n: "재무관리", c: 3, k: "k2", t: "26-2", g: "" }])[0].g, "A0"),
   "잘못된 줄은 빼고, 다른 파일은 거부한다": () => {
     const back = F.fromCsv("학기,과목명,구분,학점,성적\n2027년 1학기,회계감사,전공선택,3,A0\n2050년 1학기,가,전공선택,3,\n2027년 1학기,나,전공선택,3,Z\n2027년 1학기,다,전공선택,-3,");
     eq([back.items.length, back.bad, F.fromCsv("이름,점수\n가,3"), F.fromCsv("")], [1, 3, null, null]);

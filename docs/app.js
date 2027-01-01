@@ -270,14 +270,14 @@ $('undo').onclick=()=>{if(!hist.length)return;st=JSON.parse(hist.pop());render()
 let resetTimer=null,resetRun=null;
 function closeReset(){clearTimeout(resetTimer);resetRun=null;$('rov').classList.remove('on')}
 function askFirst(title,ok,msg,run){
- $('rt').textContent=title;$('r-ok').textContent=ok;$('r-msg').textContent=msg;resetRun=run;
+ $('rt').textContent=title;$('r-ok').textContent=ok;$('r-ok').className='del';$('r-msg').textContent=msg;resetRun=run;
  $('r-ok').disabled=true;clearTimeout(resetTimer);resetTimer=setTimeout(()=>{$('r-ok').disabled=false},1000);
- $('rov').classList.add('on');$('r-x').focus();
+ $('rov').classList.add('on');$('r-x').focus({preventScroll:true});$('rov').firstElementChild.scrollTop=0;
 }
 $('reset').onclick=()=>askFirst('정말 전부 지울까요?','전부 지우기',`넣어 둔 과목 ${st.items.length}개와 성적, 휴학 표시가 모두 지워져요.${uid?' 계정에 저장된 계획도 함께 지워져요.':''} 창을 닫거나 새로고침하기 전까지는 마이페이지의 되돌리기로 살릴 수 있어요.`,()=>{st=blank()});
 $('r-x').onclick=closeReset;
 $('rov').addEventListener('click',e=>{if(e.target===$('rov')&&!$('r-ok').disabled)closeReset()});
-$('r-ok').onclick=()=>{const run=resetRun;closeReset();if(run){commit(run);tell('계획을 바꿨어요.')}};
+$('r-ok').onclick=()=>{const run=resetRun;closeReset();if(run){commit(run);jumpFirst();tell('계획을 바꿨어요.')}};
 
 /* 내려받기·불러오기 */
 const planFile=makePlanFile({TERMS,GR,full,reqByName},KN);
@@ -297,8 +297,30 @@ $('upf').onchange=async()=>{
  askFirst('이 파일로 바꿀까요?','불러오기',`파일에서 과목 ${got.items.length}개를 찾았어요.${got.bad?` 읽지 못한 ${got.bad}줄은 빠져요.`:''} 지금 넣어 둔 과목 ${st.items.length}개는 파일 내용으로 바뀌어요. 창을 닫거나 새로고침하기 전까지는 마이페이지의 되돌리기로 살릴 수 있어요.`,()=>{st=clean(got)});
 };
 
+/* 성적표 PDF: 찾은 과목을 먼저 보여 주고, 확인하면 지금 계획에 합친다 */
+const gradePdf=makeGradePdf({TERMS,GR,norm,full,offInfo,reqInfo,reqByName});let pdfJob=0;
+$('pdf').onclick=()=>{pdfJob++;$('d-msg').textContent='';$('d-ok').disabled=false;openInfo('dov','d-ok',$('pdf'))};
+$('d-ok').onclick=()=>$('pdff').click();
+$('d-x').onclick=()=>closeInfo();
+$('pdff').onchange=async()=>{
+ const f=$('pdff').files[0];$('pdff').value='';if(!f)return;
+ const job=++pdfJob,say=t=>{$('d-msg').textContent=t};let got=null,lost=false;
+ say('성적표를 읽는 중이에요…');$('d-ok').disabled=true;
+ if(f.size<=10000000)try{got=gradePdf.rows(await gradePdf.read(await f.arrayBuffer()))}catch(e){lost=e.code==='lib'}
+ if(job!==pdfJob||!$('dov').classList.contains('on'))return; // 읽는 사이에 창을 닫은 경우
+ $('d-ok').disabled=false;
+ if(!got){say(lost?'PDF를 읽는 프로그램을 받지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.':'성적표를 읽지 못했어요. 포털의 보관성적조회에서 출력한 PDF인지 확인해 주세요.');return}
+ const miss=got.bad.length?`읽지 못했거나 25~29년이 아니어서 빠지는 과목 ${got.bad.length}개: ${got.bad.join(', ')}`:'';
+ if(!got.rows.length){say(miss||'성적표에 과목이 없어요.');return}
+ if(JSON.stringify(gradePdf.merge(st.items,got.rows))===JSON.stringify(st.items)){say('성적표의 과목이 이미 모두 들어 있어요.'+(miss?' '+miss:''));return}
+ closeInfo();
+ const at=t=>TERMS.findIndex(x=>x.id===t),line=r=>`${TERMS[at(r.t)].n} · ${r.n} · ${r.c}학점 · ${r.g||'성적 없음(계획)'}`;
+ askFirst('이 과목들을 넣을까요?','넣기',`성적표에서 과목 ${got.rows.length}개를 찾았어요.\n\n${got.rows.slice().sort((a,b)=>at(a.t)-at(b.t)).map(line).join('\n')}\n${miss?'\n'+miss+'\n':''}\n성적표와 맞는지 확인하세요. 다른 계획은 그대로 둬요.`,()=>{st.items=gradePdf.merge(st.items,got.rows)});
+ $('r-ok').className='pri';
+};
+
 /* 읽기만 하는 창: 개인정보 안내, 학점·재수강 규정. 닫으면 열었던 버튼으로 돌아간다 */
-const INFO=['pov','gov'];let infoFrom=null;
+const INFO=['pov','gov','dov'];let infoFrom=null;
 function openInfo(id,x,from){infoFrom=from;$(id).classList.add('on');$(x).focus({preventScroll:true});$(id).firstElementChild.scrollTop=0}
 function closeInfo(){const id=INFO.find(i=>$(i).classList.contains('on'));if(!id)return false;$(id).classList.remove('on');infoFrom?.focus({preventScroll:true});return true}
 for(const b of document.querySelectorAll('[data-privacy]'))b.onclick=()=>openInfo('pov','p-x',b);

@@ -109,15 +109,15 @@ details{margin-top:20px}summary{cursor:pointer;font-weight:500;min-height:44px;d
 .swipe{display:none;margin:0 0 8px;font-size:14px;font-weight:700;color:var(--teal);text-align:right}@media(pointer:coarse),(max-width:860px){.swipe{display:block}}
 @media(max-width:480px){.legend{justify-content:space-between;gap:4px;font-size:clamp(11px,3.3vw,13px)}.legend span{white-space:nowrap}.legend span::before{width:10px;height:10px;margin-right:4px}}
 /* 위쪽 메뉴 */
-.tabs{position:sticky;top:0;z-index:20;background:var(--bg2);border-bottom:1px solid var(--rule)}.tabs .in{display:flex;gap:4px}
-.tabs a{display:flex;align-items:center;justify-content:center;min-height:48px;padding:3px 18px 0;color:var(--mut);font-weight:500;text-decoration:none;border-bottom:3px solid transparent}.tabs a:hover{color:var(--ink)}.tabs a[aria-current]{color:var(--teal);border-color:var(--teal);font-weight:700}.tabs a:focus-visible{outline-offset:-3px}
+.tabs{position:sticky;top:0;z-index:20;background:light-dark(#dbe5f6,#1b2740);box-shadow:0 2px 8px rgba(20,40,90,.16)}.tabs .in{display:flex;gap:8px;padding-block:8px}
+.tabs a{display:flex;align-items:center;justify-content:center;min-height:46px;padding:0 24px;border:1.5px solid light-dark(#9fb6de,#47608f);border-radius:10px;background:var(--card);color:light-dark(#1f4e9c,#b9d0fa);font-size:16px;font-weight:700;text-decoration:none}.tabs a:hover{border-color:var(--teal)}.tabs a[aria-current]{background:light-dark(#22468f,#7aa5ec);border-color:light-dark(#22468f,#7aa5ec);color:light-dark(#fff,#0e141e)}
 .panel{display:grid;gap:20px}.panel[hidden],.toast[hidden]{display:none}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:55;width:max-content;max-width:calc(100% - 24px);display:flex;align-items:center;gap:14px;padding:4px 16px;border-radius:10px;background:var(--navy);color:#fff;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.3)}.toast a{color:#fff;font-weight:700;min-height:44px;display:flex;align-items:center;white-space:nowrap}
 .sub2 i{font-style:normal;white-space:pre}body.dragging .board{scroll-snap-type:none}
 /* 휴대폰: 수강표를 한 번에 네 학기(1년)씩 보여 준다. 11칸 ÷ 4칸 = 275% */
 @media(max-width:640px){
 main{padding-inline:10px}.card{padding:18px 14px}
-.tabs .in{padding:0 6px}.tabs a{flex:1;padding-inline:4px}
+.tabs .in{padding:8px 10px;gap:6px}.tabs a{flex:1;padding-inline:4px}
 .cols{width:275%;min-width:0;grid-template-columns:repeat(11,minmax(0,1fr))}.col{min-height:300px}
 .ch{padding:8px 2px 6px;min-height:76px}.ch b{font-size:14px}.ch span{font-size:12px;line-height:1.35}
 .zone{padding:4px 4px 10px;gap:4px}.add{font-size:13px;padding:4px 2px}.zone .wide,.sub2 i{display:none}.sub2{display:block}

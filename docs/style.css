@@ -106,7 +106,7 @@ summary .more{font-size:14px;font-weight:400;color:var(--mut);white-space:nowrap
 .lines,.notice,.hint{word-break:keep-all;overflow-wrap:break-word}.lines{margin:8px 0 0;padding-left:18px}.lines li{margin:6px 0}.lines b{color:var(--ink)}.notice p{margin:4px 0 0}.foot h3{font:700 14px/1.4 "Noto Sans KR",sans-serif;color:var(--ink);margin:16px 0 0}
 #guide{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700}#guide:hover{filter:brightness(1.12)}
 .hd .in{display:flex;align-items:center;gap:14px}.hd .ic{width:clamp(64px,8vw,84px);height:auto;flex:none}.hd h1,.hd .sub{word-break:keep-all}
-.need{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;padding:0}.need li{font-size:14px;padding:3px 10px;border-radius:8px;background:var(--panel);color:var(--ink);white-space:nowrap}.need .t{background:var(--navy);color:#fff}
+.need{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;padding:0}.need li{font-size:14px;padding:3px 10px;border-radius:8px;background:var(--panel);color:var(--ink);white-space:nowrap}.need .t{background:var(--navy);color:#fff}.need i{font-style:normal;font-weight:400;white-space:pre}
 .swipe{display:none;margin:0 0 8px;font-size:14px;font-weight:700;color:var(--teal);text-align:right}@media(pointer:coarse),(max-width:860px){.swipe{display:block}}
 @media(max-width:480px){.legend{justify-content:space-between;gap:4px;font-size:clamp(11px,3.3vw,13px)}.legend span{white-space:nowrap}.legend span::before{width:10px;height:10px;margin-right:4px}}
 /* 위쪽 메뉴 */
@@ -139,3 +139,6 @@ main{padding-inline:10px}.card{padding:18px 14px}
 .col.off .zone{background:repeating-linear-gradient(135deg,transparent 0 9px,light-dark(#dfe4ec,#263041) 9px 11px)}.col.off .add{display:none}
 @media(pointer:coarse){.years button,.ch .lv{min-height:44px}.ch{min-height:114px}}
 @media(max-width:640px){.ch{min-height:128px}.ch .yr{font-size:12px;letter-spacing:-.3px}.ch .lv{width:100%;margin-left:0;padding:2px 4px}}
+/* 휴대폰: 졸업요건을 제목 아래 한 줄로 모은다 */
+@media(max-width:640px){.hd .in{flex-wrap:wrap;gap:10px;padding:12px 10px}.hd .ti{display:contents}.hd h1{flex:1;margin:0;font-size:21px}.hd .ic{width:56px}.hd [data-plan]:not([hidden]){flex:0 0 100%}
+.need{display:grid;grid-template-columns:repeat(6,1fr);gap:0;margin:0;border-radius:10px;overflow:hidden;background:var(--panel)}.need li{padding:6px 0;border-radius:0;background:transparent;text-align:center;font-size:11px;line-height:1.35;color:var(--mut);letter-spacing:-.3px}.need li+li{border-left:1px solid var(--rule)}.need b{display:block;font-size:16px;color:var(--ink)}.need i{font-size:10px}.need .t{background:var(--navy);color:#fff}.need .t b{color:#fff}}

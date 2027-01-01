@@ -7,17 +7,15 @@
 <meta name="description" content="학기·계절학기 칸에 과목을 끌어다 놓고 성적을 적으면 편입생 졸업요건과 평점을 계산해 주는 수강 계획 도구">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20270101n">
+<link rel="stylesheet" href="style.css?v=20270101p">
 </head>
 <body>
 <div class="top"><div class="in"><span>만든이: 김진형</span><div class="acct"><span id="status" role="status">불러오는 중…</span><button id="login" type="button" hidden>로그인</button><button id="logout" type="button" hidden>로그아웃</button></div></div></div>
 <nav class="tabs" id="tabs" aria-label="메뉴"><div class="in"><a href="#plan" aria-current="page">마이페이지</a><a href="#terms">과목정보</a><a href="#help">이용안내</a></div></nav>
 <header class="hd"><div class="in">
  <img class="ic" src="character.png" alt="" width="96" height="96">
- <div><h1>중앙대학교 우선선발 편입생 졸업요건 도우미</h1>
- <p class="sub">경영학부 3학년 편입(공인회계사 1차 합격자 우선선발) 기준</p>
- <div data-plan><ul class="need"><li class="t">졸업 <b>66</b>학점</li><li>전공기초 <b>14</b></li><li>전공필수 <b>24</b></li><li>전공선택 <b>21</b></li><li>교양·자유 <b>7</b></li><li>평점 <b>2.0</b> 이상</li></ul>
- <p class="sub">7학점은 교양 대신 전공선택으로 채워도 돼요. 학과에 확인하세요.</p></div></div>
+ <div class="ti"><h1>중앙대학교 우선선발 편입생 졸업요건 도우미</h1>
+ <div data-plan><ul class="need"><li class="t">졸업 <b>66<i>학점</i></b></li><li>전공기초 <b>14</b></li><li>전공필수 <b>24</b></li><li>전공선택 <b>21</b></li><li>교양·자유 <b>7</b></li><li>평점 <b>2.0<i> 이상</i></b></li></ul></div></div>
 </div></header>
 <main>
 <div class="panel" id="tab-plan">
@@ -229,11 +227,11 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha256-TsO36HseQcOxHmL/OloGa7jzXMGKnwbql+A+1YlSt4I=" crossorigin="anonymous"></script>
-<script src="config.js?v=20270101n"></script>
-<script src="account.js?v=20270101n"></script>
-<script src="offer.js?v=20270101n"></script>
-<script src="calc.js?v=20270101n"></script>
-<script src="planfile.js?v=20270101n"></script>
-<script src="app.js?v=20270101n"></script>
+<script src="config.js?v=20270101p"></script>
+<script src="account.js?v=20270101p"></script>
+<script src="offer.js?v=20270101p"></script>
+<script src="calc.js?v=20270101p"></script>
+<script src="planfile.js?v=20270101p"></script>
+<script src="app.js?v=20270101p"></script>
 </body>
 </html>

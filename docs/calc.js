@@ -27,24 +27,20 @@ function makeCalc(OFFER) {
   /** 1학기에만 열리면 1, 2학기에만 열리면 2, 아니면 0 */
   const only = (o) => (o ? (o[3].length && !o[4].length ? 1 : !o[3].length && o[4].length ? 2 : 0) : 0);
   const senior = (o) => !!o && o[5] === "4학년만 수강 가능";
-  /** 편입한 학기와 실제로 다닌 정규학기들. 25년 칸에 과목이 있으면 25-1, 없으면 26-1에 편입한 것으로 본다.
-      휴학(leave)한 학기는 빼고, 다른 학기에는 과목이 있는데 편입한 학기가 비어 있으면 표시하지 않았어도 휴학으로 본다 */
-  function attendance(items, leave) {
-    const first = items.some((i) => /^25-/.test(i.t)) ? "25-1" : "26-1";
-    const skipped = !leave.includes(first) && items.some((i) => i.t) && !items.some((i) => i.t === first);
-    const terms = TERMS.filter((t) => !t.s && at(t.id) >= at(first) && !leave.includes(t.id) && !(skipped && t.id === first)).map((t) => t.id);
-    return { first, skipped, terms };
+  /** 다닌 정규학기들. 편입한 해가 사람마다 다르므로, 과목이 담긴 가장 이른 학기부터 센다.
+      그 학기가 계절학기이면 바로 다음 정규학기부터다. 휴학(leave)한 학기는 빼고, 담긴 과목이 없으면 빈 목록이다 */
+  function attended(items, leave) {
+    const first = TERMS.findIndex((t) => items.some((i) => i.t === t.id));
+    return first < 0 ? [] : TERMS.filter((t, no) => !t.s && no >= first && !leave.includes(t.id)).map((t) => t.id);
   }
   /** 4학년이 시작되는 학기의 순서: 다닌 정규학기 중 세 번째 */
   function seniorFrom(items, leave) {
-    const third = attendance(items, leave).terms[2];
+    const third = attended(items, leave)[2];
     return third ? at(third) : TERMS.length;
   }
   /** 정규학기 칸에 적을 학년. 3학년 1학기로 편입해 네 학기를 다니고, 그 뒤에도 과목이 있으면 추가 학기다 */
   function yearLabel(term, items, leave = []) {
-    const a = attendance(items, leave), n = a.terms.indexOf(term);
-    if (leave.includes(term)) return "";
-    if (a.skipped && term === a.first) return "휴학으로 계산";
+    const n = attended(items, leave).indexOf(term);
     if (n < 0) return "";
     return n < 4 ? `${3 + (n >> 1)}학년 ${1 + (n % 2)}학기` : items.some((i) => i.t === term) ? "추가 학기" : "";
   }

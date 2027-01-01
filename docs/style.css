@@ -142,8 +142,8 @@ main{padding-inline:10px}.card{padding:18px 14px}
 /* 휴대폰: 졸업요건을 제목 아래 한 줄로 모은다 */
 @media(max-width:640px){.hd .in{flex-wrap:wrap;gap:10px;padding:12px 10px}.hd .ti{display:contents}.hd h1{flex:1;margin:0;font-size:21px}.hd .ic{width:56px}.hd [data-plan]:not([hidden]){flex:0 0 100%}
 .need{display:grid;grid-template-columns:repeat(6,1fr);gap:0;margin:0;border-radius:10px;overflow:hidden;background:var(--panel)}.need li{padding:6px 0;border-radius:0;background:transparent;text-align:center;font-size:11px;line-height:1.35;color:var(--mut);letter-spacing:-.3px}.need li+li{border-left:1px solid var(--rule)}.need b{display:block;font-size:16px;color:var(--ink)}.need i{font-size:10px}.need .t{background:var(--navy);color:#fff}.need .t b{color:#fff}}
-/* 휴대폰: 맨 위는 이름과 로그인 버튼 한 줄, 저장 안내 한 줄 */
-@media(max-width:640px){.top .in{gap:0 12px;padding:4px 10px 6px}.acct{display:contents}#status{order:3;flex:0 0 100%;font-size:12px;line-height:1.4}}
+/* 휴대폰: 왼쪽에 이름과 저장 안내, 오른쪽 가운데에 로그인 버튼. 버튼은 작게 보여도 누르는 범위는 44px */
+@media(max-width:640px){.top .in{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;min-height:0;padding:5px 10px;line-height:1.4}.acct{display:contents}#status{grid-area:2/1;font-size:12px;letter-spacing:-.3px;word-break:keep-all}.acct button{grid-area:1/2/3/3;align-self:center;position:relative;min-height:32px;padding:2px 10px;font-size:13px}.acct button::before{content:"";position:absolute;inset:-7px -6px}}
 @media(max-width:640px){.tabs .in{gap:5px}.tabs a{font-size:14.5px;letter-spacing:-.4px;padding-inline:0;white-space:nowrap}}
 /* 사용설명 */
 .how .st{display:grid;grid-template-columns:minmax(0,400px) minmax(0,440px);gap:12px 24px;align-items:center;padding:18px 0;border-top:1px solid var(--rule)}.how h2{margin-bottom:14px}.how .st:last-child{padding-bottom:0}
